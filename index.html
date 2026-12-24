@@ -2,22 +2,26 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f1117" />
-  <title>Mafia QR • Offline Party Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0c0f" />
+  <title>Mafia QR • v1.2</title>
   <style>
     :root {
-      --bg: #0f1117;
-      --surface: #191d28;
-      --surface-2: #232938;
-      --border: #2f374a;
-      --text: #f3f5f9;
-      --muted: #9aa4b8;
-      --primary: #e11d48;
-      --town: #10b981;
-      --mafia: #ef4444;
-      --neutral: #a855f7;
-      --radius: 16px;
+      --bg: #0c0c0f;
+      --panel: #15151b;
+      --panel-2: #1e1e26;
+      --line: #2d2d38;
+      --text: #f4f4f6;
+      --muted: #8f90a2;
+      --crimson: #dc2626;
+      --crimson-dark: #991b1b;
+      --brass: #d97706;
+      --brass-bright: #f59e0b;
+      --emerald: #059669;
+      --emerald-bright: #34d399;
+      --violet: #9333ea;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
     }
 
     * {
@@ -40,25 +44,51 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      background: var(--bg);
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* Topbar */
+    .ico {
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ico svg {
+      width: 100%;
+      height: 100%;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ico-lg {
+      width: 34px;
+      height: 34px;
+    }
+
+    /* Topbar lowered cleanly past phone notification bar */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(15, 17, 23, 0.92);
+      padding-top: calc(max(var(--safe-top), var(--native-top, 0px)) + 12px);
+      padding-bottom: 12px;
+      padding-inline: 16px;
+      border-bottom: 2px solid var(--line);
+      background: #111116;
       position: sticky;
       top: 0;
-      z-index: 20;
-      backdrop-filter: blur(8px);
+      z-index: 30;
     }
 
     .topbar-start, .topbar-end {
@@ -69,49 +99,42 @@
 
     .brand-title {
       margin: 0;
-      font-size: 1.1rem;
-      font-weight: 700;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
     }
 
-    html[dir="rtl"] .dir-arrow {
-      display: inline-block;
-      transform: scaleX(-1);
-    }
-
-    .icon-btn, .lang-btn, .help-btn {
-      background: var(--surface-2);
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-2);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      border: 1px solid var(--line);
+      border-bottom: 2px solid #000;
+      border-radius: 6px;
       padding: 7px 11px;
-      font-size: 0.86rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .help-btn {
-      border-color: rgba(96, 165, 250, 0.45);
-      color: #93c5fd;
+    .chip-btn.accent {
+      border-color: var(--brass);
+      color: var(--brass-bright);
     }
 
-    .badge-row {
-      margin-top: 10px;
+    html[dir="rtl"] .dir-flip {
+      transform: scaleX(-1);
     }
 
-    .status-pill {
-      display: inline-block;
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-
-    /* Main & Views */
+    /* Main Content */
     .main-content {
       flex: 1;
-      padding: 18px 16px 28px;
+      padding-top: 16px;
+      padding-inline: 16px;
+      padding-bottom: calc(max(var(--safe-bot), var(--native-bot, 0px)) + 24px);
       display: flex;
       flex-direction: column;
     }
@@ -119,7 +142,7 @@
     .view {
       display: none;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       flex: 1;
     }
 
@@ -127,366 +150,469 @@
       display: flex;
     }
 
-    .card, .hero-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-    }
-
-    .hero-card {
-      text-align: center;
-    }
-
-    .hero-card.compact {
-      padding: 14px 18px;
-    }
-
-    .hero-emblem {
-      font-size: 2.5rem;
-      margin-bottom: 8px;
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
     }
 
     h2 {
-      margin: 0 0 6px;
-      font-size: 1.22rem;
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
     }
 
     .muted {
-      margin: 0;
       color: var(--muted);
-      font-size: 0.9rem;
-      line-height: 1.5;
+      font-size: 0.85rem;
     }
 
-    /* Home Mode Cards */
-    .mode-grid {
-      display: grid;
-      gap: 14px;
-    }
-
-    .mode-card {
+    /* Home Mode Tiles */
+    .home-stack {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      text-align: start;
-      gap: 6px;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-inline-start: 4px solid var(--primary);
-      border-radius: var(--radius);
-      padding: 18px;
-      cursor: pointer;
+      gap: 12px;
+      margin-top: 8px;
     }
 
-    .mode-card.player-accent {
-      border-inline-start-color: var(--town);
-    }
-
-    .mode-icon {
-      font-size: 1.8rem;
-    }
-
-    .mode-title {
-      font-size: 1.08rem;
-      font-weight: 700;
-    }
-
-    .mode-desc {
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    /* Setup & Steppers */
-    .total-players-card, .role-row {
+    .tile-btn {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-inline-start: 5px solid var(--crimson);
+      border-bottom: 3px solid #000;
+      border-radius: 6px;
+      padding: 18px 16px;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .tile-btn.player-tile {
+      border-inline-start-color: var(--emerald);
+    }
+
+    .tile-btn:active {
+      transform: translateY(1px);
+    }
+
+    .tile-left {
+      display: flex;
+      align-items: center;
       gap: 12px;
     }
 
-    .role-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .role-row-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .role-row-emoji {
-      font-size: 1.4rem;
-    }
-
-    .role-row-name {
-      font-weight: 600;
+    .tile-title {
+      font-size: 1.05rem;
+      font-weight: 800;
       display: block;
     }
 
-    .role-row-team {
-      font-size: 0.78rem;
+    .home-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      text-align: center;
+      font-size: 0.8rem;
       color: var(--muted);
+      border-top: 1px solid var(--line);
+    }
+
+    /* Tactile Architectural Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-bottom: 3px solid rgba(0, 0, 0, 0.45);
+      font-family: inherit;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+      border-bottom-width: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--crimson);
+      color: #fff;
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #fff;
+    }
+
+    .btn-brass {
+      background: var(--brass);
+      color: #111;
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .btn-hold {
+      background: #1d4ed8;
+      color: #fff;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .btn-hold.holding {
+      filter: brightness(1.18);
+      transform: scale(0.99);
+    }
+
+    /* Setup */
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .stepper {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .step-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      width: 36px;
+      height: 36px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      border-bottom: 2px solid #000;
+      background: var(--panel-2);
       color: var(--text);
-      font-size: 1.2rem;
-      font-weight: 700;
+      font-size: 1.15rem;
+      font-weight: 800;
       cursor: pointer;
     }
 
     .step-val {
       min-width: 24px;
       text-align: center;
-      font-weight: 700;
-      font-size: 1.05rem;
+      font-weight: 800;
     }
 
-    .summary-row {
+    .role-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .role-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
     }
 
-    .summary-badge {
+    .role-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .role-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .role-title-sm {
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: var(--surface-2);
+      font-size: 0.94rem;
+      display: block;
     }
 
-    /* Buttons */
-    .primary-btn, .secondary-btn, .hold-btn {
-      width: 100%;
-      min-height: 50px;
-      border-radius: 14px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
-    }
-
-    .primary-btn {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .primary-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .secondary-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .ghost-btn {
-      background: transparent;
+    .role-team-sub {
+      font-size: 0.74rem;
       color: var(--muted);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      width: 100%;
     }
 
-    .summary-row .ghost-btn {
-      width: auto;
-      padding: 7px 12px;
-    }
-
-    /* Host QR Stage */
-    .deal-meta {
+    .switch-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
     }
 
-    .pill-tag {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
+    .toggle-pill {
+      width: 48px;
+      height: 26px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      position: relative;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .toggle-pill::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      inset-inline-start: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .toggle-pill.on {
+      background: var(--brass);
+      border-color: var(--brass-bright);
+    }
+
+    .toggle-pill.on::after {
+      background: #111;
+      transform: translateX(22px);
+    }
+
+    html[dir="rtl"] .toggle-pill.on::after {
+      transform: translateX(-22px);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
       color: var(--muted);
     }
 
+    .tag-mafia { background: rgba(220, 38, 38, 0.18); border-color: rgba(220, 38, 38, 0.45); color: #fca5a5; }
+    .tag-town { background: rgba(5, 150, 105, 0.18); border-color: rgba(5, 150, 105, 0.45); color: #6ee7b7; }
+    .tag-neutral { background: rgba(147, 51, 234, 0.18); border-color: rgba(147, 51, 234, 0.45); color: #d8b4fe; }
+    .tag-brass { background: rgba(217, 119, 6, 0.2); border-color: var(--brass); color: var(--brass-bright); }
+
+    /* Deal QR Screen */
     .progress-track {
-      height: 8px;
-      background: var(--surface-2);
-      border-radius: 999px;
+      height: 6px;
+      background: var(--panel-2);
+      border-radius: 3px;
       overflow: hidden;
     }
 
     .progress-fill {
       height: 100%;
-      background: var(--primary);
-      width: 0%;
-      transition: width 0.25s ease;
+      background: var(--brass-bright);
+      transition: width 0.2s ease;
     }
 
     .qr-stage {
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 12px;
       margin-block: auto;
     }
 
-    .qr-hint {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
     .qr-paper {
       background: #ffffff;
-      padding: 16px;
-      border-radius: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      padding: 14px;
+      border-radius: 8px;
+      border: 3px solid var(--brass);
     }
 
     .qr-paper svg {
       display: block;
-      width: 240px;
-      height: 240px;
+      width: 230px;
+      height: 230px;
     }
 
-    .deal-actions {
+    .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1.6fr;
-      gap: 12px;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
-    /* Day Discussion Timer */
-    .timer-card {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    /* Host Console */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
 
-    .timer-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .stat-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 8px;
+      text-align: center;
     }
 
-    .timer-label {
+    .stat-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .win-banner {
+      padding: 14px;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.08rem;
+      border: 2px solid;
+    }
+
+    .win-banner.town {
+      background: rgba(5, 150, 105, 0.2);
+      border-color: var(--emerald-bright);
+      color: #6ee7b7;
+    }
+
+    .win-banner.mafia {
+      background: rgba(220, 38, 38, 0.2);
+      border-color: var(--crimson);
+      color: #fca5a5;
+    }
+
+    .event-banner {
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: rgba(217, 119, 6, 0.16);
+      border: 1px solid var(--brass);
+      color: var(--brass-bright);
+      font-size: 0.86rem;
       font-weight: 700;
-      font-size: 1rem;
     }
 
+    /* Custom Min:Sec Timer */
     .timer-clock {
-      font-size: 2.8rem;
+      font-size: 2.5rem;
       font-weight: 800;
       text-align: center;
-      letter-spacing: 2px;
       font-variant-numeric: tabular-nums;
       direction: ltr;
+      margin: 6px 0;
     }
 
     .timer-clock.expired {
       color: #fca5a5;
     }
 
-    .timer-presets {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .timer-inputs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      direction: ltr;
+      margin-bottom: 10px;
     }
 
-    .preset-btn {
-      padding: 9px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
+    .time-field {
+      width: 74px;
+      padding: 8px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-family: inherit;
+    }
+
+    /* Roster / Mod Sheet */
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .roster-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    .roster-row.dead {
+      opacity: 0.58;
+      text-decoration: line-through;
+    }
+
+    .mini-btn {
+      padding: 5px 9px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .preset-btn.active {
-      border-color: #60a5fa;
-      color: #93c5fd;
-      background: rgba(59, 130, 246, 0.15);
-    }
-
-    .timer-controls {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 10px;
-    }
-
-    .round-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    /* Moderator Cheat Sheet */
-    .mod-sheet {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: filter 0.15s ease;
-    }
-
-    .mod-sheet.blurred {
-      filter: blur(10px);
+    .blurred {
+      filter: blur(9px);
       user-select: none;
       pointer-events: none;
     }
 
-    .mod-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 6px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .mod-row:last-child {
-      border-bottom: none;
-    }
-
     /* Scanner */
-    .scan-prompt-card {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      padding: 28px 18px;
-    }
-
-    .scanner-wrapper {
+    .scanner-box {
       position: relative;
-      border-radius: var(--radius);
+      border-radius: 8px;
       overflow: hidden;
-      border: 2px solid var(--border);
+      border: 2px solid var(--brass);
       background: #000;
     }
 
-    #scan-video {
+    .scanner-box video {
       width: 100%;
-      height: 360px;
+      height: 330px;
       object-fit: cover;
       display: block;
     }
@@ -495,21 +621,14 @@
       position: absolute;
       inset: 50% auto auto 50%;
       transform: translate(-50%, -50%);
-      width: 210px;
-      height: 210px;
-      border: 3px solid rgba(16, 185, 129, 0.9);
-      border-radius: 18px;
-      box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.45);
+      width: 200px;
+      height: 200px;
+      border: 2px solid var(--brass-bright);
+      box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.5);
       pointer-events: none;
     }
 
-    .stop-scan-btn {
-      border-radius: 0;
-      border-inline: none;
-      border-bottom: none;
-    }
-
-    /* Privacy Role Reveal */
+    /* Role Reveal Card */
     .role-stage {
       flex: 1;
       display: flex;
@@ -517,301 +636,197 @@
       justify-content: center;
     }
 
-    .role-shield, .role-reveal-card {
+    .center-box {
       text-align: center;
-      padding: 26px 20px;
-    }
-
-    .shield-icon, .role-big-icon {
-      font-size: 3.2rem;
-      margin-bottom: 10px;
-    }
-
-    .team-badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-
-    .team-mafia { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .team-town { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .team-neutral { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
-
-    .role-detail-block {
-      text-align: start;
-      background: var(--surface-2);
-      padding: 12px 14px;
-      border-radius: 12px;
-      margin-top: 10px;
-    }
-
-    .role-detail-block h3 {
-      margin: 0 0 4px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .role-detail-block p {
-      margin: 0;
-      font-size: 0.92rem;
-      line-height: 1.5;
-    }
-
-    /* Hold Button */
-    .hold-btn {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
-
-    .hold-btn.secondary {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-
-    .hold-btn.holding {
-      transform: scale(0.98);
-      filter: brightness(1.15);
-    }
-
-    .role-actions {
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 10px;
+      padding: 24px 16px;
     }
 
-    /* Help / Rules Modal */
+    .detail-box {
+      width: 100%;
+      text-align: start;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      border-radius: 6px;
+    }
+
+    .detail-lbl {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 800;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .mayor-banner {
+      width: 100%;
+      padding: 16px;
+      border-radius: 6px;
+      background: rgba(217, 119, 6, 0.18);
+      border: 2px solid var(--brass-bright);
+      color: var(--brass-bright);
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 11, 0.78);
-      backdrop-filter: blur(4px);
-      z-index: 50;
+      background: rgba(5, 5, 8, 0.84);
+      z-index: 60;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 12px;
+      padding: 10px;
+      padding-bottom: calc(max(var(--safe-bot), var(--native-bot, 0px)) + 10px);
     }
 
     .modal-sheet {
       width: 100%;
       max-width: 480px;
-      max-height: 86dvh;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
+      max-height: 84dvh;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
-    .modal-header {
+    .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .modal-header h2 {
-      margin: 0;
-      font-size: 1.1rem;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
     }
 
     .modal-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--border);
+      gap: 6px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--line);
       background: var(--bg);
     }
 
     .tab-btn {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      padding: 9px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: var(--panel);
       color: var(--muted);
       font-weight: 700;
-      font-size: 0.88rem;
       cursor: pointer;
     }
 
     .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
+      background: var(--brass);
+      border-color: var(--brass-bright);
+      color: #111;
     }
 
     .modal-body {
-      padding: 14px 16px 20px;
+      padding: 14px;
       overflow-y: auto;
-      flex: 1;
-    }
-
-    .tab-panel {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .tab-panel.active {
       display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .search-input {
       width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.95rem;
       font-family: inherit;
     }
 
-    .help-roles-list, .how-list {
+    .how-steps {
+      margin: 8px 0 0;
+      padding-inline-start: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-    }
-
-    .ref-role-card, .how-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .ref-role-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .ref-role-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
-
-    .ref-role-head .team-badge {
-      margin-bottom: 0;
-    }
-
-    .ref-line {
-      margin: 6px 0 0;
+      gap: 6px;
       font-size: 0.88rem;
       line-height: 1.5;
-      color: var(--text);
-    }
-
-    .ref-label {
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .how-card h3 {
-      margin: 0 0 8px;
-      font-size: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .how-steps {
-      margin: 0;
-      padding-inline-start: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--text);
-    }
-
-    .empty-search {
-      text-align: center;
-      padding: 18px 0;
     }
 
     .error-text {
       color: #fca5a5;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 10px 12px;
-      border-radius: 10px;
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid rgba(220, 38, 38, 0.45);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 0.86rem;
       margin: 0;
-      font-size: 0.88rem;
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Persistent Top Bar -->
+    <!-- Top Bar -->
     <header class="topbar">
       <div class="topbar-start">
-        <button id="back-home-btn" class="icon-btn hidden" type="button" aria-label="Back">
-          <span class="dir-arrow">←</span>
+        <button id="back-btn" class="chip-btn hidden" type="button" aria-label="Back">
+          <span class="ico dir-flip" data-ico="back"></span>
         </button>
         <h1 id="app-title" class="brand-title">Mafia QR</h1>
       </div>
       <div class="topbar-end">
-        <button id="btn-help" class="help-btn" type="button" data-i18n="helpBtn">? Rules</button>
-        <button id="lang-toggle" class="lang-btn" type="button">عربي</button>
+        <button id="btn-help" class="chip-btn accent" type="button">
+          <span class="ico" data-ico="book"></span>
+          <span data-i18n="helpBtn">Rules</span>
+        </button>
+        <button id="lang-toggle" class="chip-btn" type="button">عربي</button>
       </div>
     </header>
 
     <main class="main-content">
       <!-- HOME VIEW -->
       <section id="view-home" class="view active">
-        <div class="hero-card">
-          <div class="hero-emblem">🕵️‍♂️</div>
-          <h2 data-i18n="homeHeading">No Wi-Fi. No Paper. Just Play.</h2>
-          <p class="muted" data-i18n="homeSub">
-            Deal secret Mafia roles offline using QR codes. Choose your mode below:
-          </p>
-          <div class="badge-row">
-            <span id="offline-badge" class="status-pill" data-i18n="offlineReady">Offline Ready</span>
-          </div>
-        </div>
-
-        <div class="mode-grid">
-          <button id="btn-mode-host" class="mode-card host-accent" type="button">
-            <span class="mode-icon">🎭</span>
-            <span class="mode-title" data-i18n="modeHostTitle">Host / Role Distributor</span>
-            <span class="mode-desc" data-i18n="modeHostDesc">Configure roles, shuffle deck &amp; display QR codes</span>
+        <div class="home-stack">
+          <button id="btn-mode-host" class="tile-btn" type="button">
+            <span class="tile-left">
+              <span class="ico ico-lg" data-ico="crown"></span>
+              <span>
+                <span class="tile-title" data-i18n="modeHostTitle">Distributor / Host</span>
+                <span class="muted" data-i18n="modeHostSub">Setup roles, deal QR &amp; manage round</span>
+              </span>
+            </span>
+            <span class="ico dir-flip" data-ico="chevron"></span>
           </button>
 
-          <button id="btn-mode-player" class="mode-card player-accent" type="button">
-            <span class="mode-icon">📷</span>
-            <span class="mode-title" data-i18n="modePlayerTitle">Player / QR Scanner</span>
-            <span class="mode-desc" data-i18n="modePlayerDesc">Scan the Host's screen to receive your secret role</span>
+          <button id="btn-mode-player" class="tile-btn player-tile" type="button">
+            <span class="tile-left">
+              <span class="ico ico-lg" data-ico="qr"></span>
+              <span>
+                <span class="tile-title" data-i18n="modePlayerTitle">Player / Scanner</span>
+                <span class="muted" data-i18n="modePlayerSub">Scan QR to receive role</span>
+              </span>
+            </span>
+            <span class="ico dir-flip" data-ico="chevron"></span>
           </button>
         </div>
+
+        <footer class="home-footer">
+          <span id="credit-text">Ahmed Tumeh • App Version 1.2</span>
+        </footer>
       </section>
 
       <!-- HOST SETUP VIEW -->
       <section id="view-host-setup" class="view">
-        <div class="section-header">
-          <h2 data-i18n="setupTitle">Game Setup</h2>
-          <p class="muted" data-i18n="setupSubtitle">Set total players and choose how many of each role to include.</p>
-        </div>
-
-        <div class="card total-players-card">
-          <span class="row-label" data-i18n="totalPlayers">Total Players</span>
+        <div class="panel row-between">
+          <strong data-i18n="totalPlayers">Total Players</strong>
           <div class="stepper">
             <button id="btn-players-minus" class="step-btn" type="button">−</button>
             <span id="total-players-val" class="step-val">7</span>
@@ -819,125 +834,174 @@
           </div>
         </div>
 
-        <div id="role-counters" class="card role-list"></div>
+        <div id="btn-toggle-host-plays" class="panel switch-row" role="switch" aria-checked="false" tabindex="0">
+          <strong data-i18n="hostPlaysLabel">Organizer is also a player</strong>
+          <span id="host-plays-pill" class="toggle-pill"></span>
+        </div>
 
-        <div class="setup-footer">
-          <div class="summary-row">
-            <span id="assigned-summary" class="summary-badge">7 / 7</span>
-            <button id="btn-fill-town" class="ghost-btn" type="button" data-i18n="fillTown">
-              Fill Remaining as Town
-            </button>
-          </div>
-          <p id="setup-error" class="error-text hidden"></p>
-          <button id="btn-start-deal" class="primary-btn" type="button" data-i18n="dealRolesBtn">
-            Shuffle &amp; Deal Roles
+        <div id="role-counters" class="panel role-list"></div>
+
+        <div class="row-between">
+          <span id="assigned-summary" class="tag">7 / 7</span>
+          <button id="btn-fill-town" class="chip-btn" type="button" data-i18n="fillTown">
+            Fill Town
           </button>
         </div>
+
+        <p id="setup-error" class="error-text hidden"></p>
+
+        <button id="btn-start-deal" class="btn btn-primary" type="button" data-i18n="dealRolesBtn">
+          Shuffle &amp; Deal
+        </button>
       </section>
 
-      <!-- HOST DISTRIBUTE QR VIEW -->
+      <!-- HOST DISTRIBUTE VIEW -->
       <section id="view-host-deal" class="view">
-        <div class="deal-meta">
-          <span id="deal-game-id" class="pill-tag"></span>
-          <h2 id="deal-player-label">Player 1 of 7</h2>
+        <div class="row-between">
+          <span id="deal-game-id" class="tag"></span>
+          <h2 id="deal-player-label">Player 1 / 7</h2>
         </div>
 
         <div class="progress-track">
           <div id="deal-progress-bar" class="progress-fill"></div>
         </div>
 
-        <div class="qr-stage">
-          <p class="qr-hint" data-i18n="qrHint">Ask this player to scan the QR code below</p>
+        <!-- QR Stage (for regular players) -->
+        <div id="deal-qr-stage" class="qr-stage">
           <div id="qr-container" class="qr-paper"></div>
         </div>
 
-        <div class="deal-actions">
-          <button id="btn-prev-player" class="secondary-btn" type="button" data-i18n="prevPlayer">
+        <!-- Self-Reveal Stage (when Organizer is Player #1) -->
+        <div id="deal-self-stage" class="qr-stage hidden" style="width:100%">
+          <div id="self-shield" class="panel center-box" style="width:100%">
+            <span class="ico ico-lg" data-ico="lock"></span>
+            <strong data-i18n="organizerTurn">Organizer Role (Player #1)</strong>
+          </div>
+          <div id="self-role-card" class="panel center-box hidden" style="width:100%">
+            <span id="self-role-ico" class="ico ico-lg"></span>
+            <h2 id="self-role-name"></h2>
+            <span id="self-role-team" class="tag"></span>
+            <div class="detail-box">
+              <span class="detail-lbl" data-i18n="abilityLabel">Ability</span>
+              <span id="self-role-ability"></span>
+            </div>
+          </div>
+          <button id="btn-hold-self" class="btn btn-hold" type="button" data-i18n="holdToReveal">
+            Hold to Reveal Role
+          </button>
+        </div>
+
+        <div class="grid-2">
+          <button id="btn-prev-player" class="btn btn-secondary" type="button" data-i18n="prevPlayer">
             Previous
           </button>
-          <button id="btn-next-player" class="primary-btn" type="button" data-i18n="nextPlayer">
-            Next Player
+          <button id="btn-next-player" class="btn btn-primary" type="button" data-i18n="nextPlayer">
+            Next
           </button>
         </div>
       </section>
 
-      <!-- HOST ROUND CONSOLE (TIMER + MOD SHEET + RESET) -->
+      <!-- HOST ROUND CONSOLE -->
       <section id="view-host-done" class="view">
-        <div class="hero-card compact">
-          <div class="hero-emblem">🌙</div>
-          <h2 data-i18n="allDealtTitle">All Roles Distributed!</h2>
-          <p class="muted" data-i18n="allDealtSub">
-            Put the town to sleep. Use the Day Discussion Timer and Moderator Sheet below.
-          </p>
+        <div id="win-banner" class="win-banner hidden"></div>
+        <div id="event-banner" class="event-banner hidden"></div>
+
+        <!-- Live Match Counters -->
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span id="stat-good" class="stat-num" style="color:var(--emerald-bright)">0</span>
+            <span class="stat-lbl" data-i18n="statGood">Living Good</span>
+          </div>
+          <div class="stat-box">
+            <span id="stat-mafia" class="stat-num" style="color:#fca5a5">0</span>
+            <span class="stat-lbl" data-i18n="statMafia">Living Mafia</span>
+          </div>
+          <div class="stat-box">
+            <span id="stat-start-mafia" class="stat-num" style="color:var(--brass-bright)">0</span>
+            <span class="stat-lbl" data-i18n="statStartMafia">Start Mafia</span>
+          </div>
         </div>
 
-        <!-- Day Discussion Timer -->
-        <div class="card timer-card">
-          <div class="timer-header">
-            <span class="timer-label" data-i18n="timerTitle">Day Discussion Timer</span>
-            <span id="timer-status" class="pill-tag" data-i18n="timerReady">Ready</span>
+        <!-- Custom Min:Sec Day Timer -->
+        <div class="panel">
+          <div class="row-between">
+            <strong data-i18n="timerTitle">Day Timer</strong>
+            <span id="timer-status" class="tag" data-i18n="timerReady">Ready</span>
           </div>
-
           <div id="timer-display" class="timer-clock">03:00</div>
-
-          <div class="timer-presets">
-            <button id="btn-preset-3m" class="preset-btn active" type="button" data-seconds="180" data-i18n="preset3m">
-              3 Min
-            </button>
-            <button id="btn-preset-5m" class="preset-btn" type="button" data-seconds="300" data-i18n="preset5m">
-              5 Min
-            </button>
+          <div class="timer-inputs">
+            <input id="input-timer-min" class="time-field" type="number" min="0" max="59" value="3" aria-label="Minutes" />
+            <strong>:</strong>
+            <input id="input-timer-sec" class="time-field" type="number" min="0" max="59" value="0" aria-label="Seconds" />
           </div>
-
-          <div class="timer-controls">
-            <button id="btn-timer-toggle" class="primary-btn" type="button" data-i18n="timerStart">
-              Start Timer
+          <div class="grid-2">
+            <button id="btn-timer-toggle" class="btn btn-brass" type="button" data-i18n="timerStart">
+              Start
             </button>
-            <button id="btn-timer-reset" class="secondary-btn" type="button" data-i18n="timerReset">
+            <button id="btn-timer-reset" class="btn btn-secondary" type="button" data-i18n="timerReset">
               Reset
             </button>
           </div>
         </div>
 
-        <!-- Moderator Cheat Sheet -->
-        <button id="btn-hold-mod-sheet" class="hold-btn secondary" type="button" data-i18n="holdModSheet">
-          Hold to View Moderator Sheet
+        <!-- Eliminate Player QR Scanner -->
+        <button id="btn-host-scan-dead" class="btn btn-primary" type="button">
+          <span class="ico" data-ico="scan"></span>
+          <span data-i18n="scanDeadBtn">Scan Eliminated Player QR</span>
         </button>
 
-        <div id="mod-sheet-list" class="card mod-sheet blurred"></div>
-
-        <!-- Round Reset Actions -->
-        <div class="round-actions">
-          <button id="btn-reset-round" class="primary-btn" type="button" data-i18n="resetRoundBtn">
-            Reset / New Round
+        <div id="host-scanner-box" class="scanner-box hidden">
+          <video id="host-scan-video" playsinline muted autoplay></video>
+          <div class="scan-reticle"></div>
+          <canvas id="host-scan-canvas" class="hidden"></canvas>
+          <button id="btn-host-stop-scan" class="btn btn-secondary" style="border-radius:0" type="button" data-i18n="cancelBtn">
+            Cancel
           </button>
-          <button id="btn-change-roles" class="ghost-btn" type="button" data-i18n="changeRolesBtn">
-            Change Players or Roles
+        </div>
+        <p id="host-scan-error" class="error-text hidden"></p>
+
+        <!-- Organizer Self-Eliminate button (only when Organizer is playing & alive) -->
+        <button id="btn-self-die" class="btn btn-secondary hidden" type="button" data-i18n="selfDieBtn">
+          Mark Self Eliminated (#1)
+        </button>
+
+        <!-- Living / Dead Roster -->
+        <div class="panel">
+          <div class="row-between" style="margin-bottom:10px">
+            <strong id="roster-heading" data-i18n="playersStatus">Players</strong>
+            <span id="round-counter-tag" class="tag"></span>
+          </div>
+          <button id="btn-hold-mod-sheet" class="btn btn-hold hidden" style="margin-bottom:10px" type="button" data-i18n="holdModSheet">
+            Hold to View Secret Roles
+          </button>
+          <div id="roster-list" class="roster-list"></div>
+        </div>
+
+        <!-- Continuous Match Controls -->
+        <div class="grid-2">
+          <button id="btn-next-round" class="btn btn-emerald" type="button" data-i18n="nextRoundBtn">
+            Next Round
+          </button>
+          <button id="btn-end-matches" class="btn btn-outline" type="button" data-i18n="endMatchesBtn">
+            End Matches
           </button>
         </div>
       </section>
 
       <!-- PLAYER SCANNER VIEW -->
       <section id="view-player-scan" class="view">
-        <div class="section-header">
-          <h2 data-i18n="playerModeTitle">Player Mode</h2>
-          <p class="muted" data-i18n="playerModeSub">
-            Point your camera at the Moderator's screen when it is your turn.
-          </p>
-        </div>
-
-        <div id="scan-idle-box" class="card scan-prompt-card">
-          <div class="hero-emblem">📲</div>
-          <button id="btn-start-scan" class="primary-btn" type="button" data-i18n="scanRoleBtn">
+        <div id="scan-idle-box" class="panel center-box">
+          <span class="ico ico-lg" data-ico="scan"></span>
+          <button id="btn-start-scan" class="btn btn-emerald" type="button" data-i18n="scanRoleBtn">
             Scan Role QR
           </button>
         </div>
 
-        <div id="scanner-box" class="scanner-wrapper hidden">
+        <div id="scanner-box" class="scanner-box hidden">
           <video id="scan-video" playsinline muted autoplay></video>
           <div class="scan-reticle"></div>
           <canvas id="scan-canvas" class="hidden"></canvas>
-          <button id="btn-stop-scan" class="secondary-btn stop-scan-btn" type="button" data-i18n="cancelBtn">
+          <button id="btn-stop-scan" class="btn btn-secondary" style="border-radius:0" type="button" data-i18n="cancelBtn">
             Cancel
           </button>
         </div>
@@ -947,90 +1011,107 @@
 
       <!-- PLAYER ROLE PRIVACY VIEW -->
       <section id="view-player-role" class="view">
-        <div class="role-meta-bar">
-          <span id="role-meta" class="pill-tag"></span>
+        <div class="row-between">
+          <span id="role-meta" class="tag"></span>
+          <button id="btn-player-leave" class="chip-btn" type="button" data-i18n="leaveMatchBtn">
+            End Match
+          </button>
+        </div>
+
+        <!-- Public Mayor Reveal Banner (only when Mayor toggles it) -->
+        <div id="mayor-public-banner" class="mayor-banner hidden" data-i18n="mayorPublicBanner">
+          MAYOR • 3 VOTES
         </div>
 
         <div class="role-stage">
-          <!-- Hidden / Privacy Shield State -->
-          <div id="role-shield" class="card role-shield">
-            <div class="shield-icon">🔒</div>
-            <h2 data-i18n="roleHiddenTitle">Your Role is Hidden</h2>
-            <p class="muted" data-i18n="roleHiddenSub">
-              Make sure nobody is looking at your screen, then press and hold below.
-            </p>
+          <div id="role-shield" class="panel center-box">
+            <span class="ico ico-lg" data-ico="lock"></span>
+            <strong data-i18n="roleHiddenTitle">Role Hidden</strong>
           </div>
 
-          <!-- Revealed Role State -->
-          <div id="role-card" class="card role-reveal-card hidden">
-            <div id="role-icon" class="role-big-icon"></div>
-            <h2 id="role-name" class="role-title"></h2>
-            <span id="role-team" class="team-badge"></span>
+          <div id="role-card" class="panel center-box hidden">
+            <span id="role-icon" class="ico ico-lg"></span>
+            <h2 id="role-name"></h2>
+            <span id="role-team" class="tag"></span>
 
-            <div class="role-detail-block">
-              <h3 data-i18n="abilityLabel">Ability</h3>
-              <p id="role-ability"></p>
+            <div class="detail-box">
+              <span class="detail-lbl" data-i18n="abilityLabel">Ability</span>
+              <span id="role-ability"></span>
             </div>
 
-            <div class="role-detail-block">
-              <h3 data-i18n="winCondLabel">Win Condition</h3>
-              <p id="role-win"></p>
+            <div class="detail-box">
+              <span class="detail-lbl" data-i18n="winCondLabel">Win Condition</span>
+              <span id="role-win"></span>
             </div>
+          </div>
+
+          <!-- Death Verification QR (shown only if player confirms elimination) -->
+          <div id="player-death-qr-box" class="panel center-box hidden">
+            <strong data-i18n="showDeathQrTitle">Show to Distributor</strong>
+            <div id="player-death-qr" class="qr-paper"></div>
+            <button id="btn-hide-death-qr" class="btn btn-secondary" type="button" data-i18n="closeBtn">
+              Close
+            </button>
           </div>
         </div>
 
-        <div class="role-actions">
-          <button id="btn-hold-reveal" class="hold-btn" type="button" data-i18n="holdToReveal">
-            Hold to Reveal Role
-          </button>
-          <button id="btn-rescan" class="ghost-btn" type="button" data-i18n="scanAnother">
-            Scan Another Code
-          </button>
-        </div>
+        <button id="btn-hold-reveal" class="btn btn-hold" type="button" data-i18n="holdToReveal">
+          Hold to Reveal Role
+        </button>
+
+        <button id="btn-mayor-reveal" class="btn btn-brass hidden" type="button" data-i18n="mayorRevealBtn">
+          Reveal as Mayor (3 Votes)
+        </button>
+
+        <button id="btn-show-death-qr" class="btn btn-primary" type="button" data-i18n="diedShowQrBtn">
+          Eliminated? Show QR
+        </button>
       </section>
     </main>
   </div>
 
   <!-- HELP / RULES MODAL -->
-  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-sheet">
-      <div class="modal-header">
-        <h2 id="help-modal-title" data-i18n="helpModalTitle">Help &amp; Game Rules</h2>
-        <button id="btn-close-help" class="icon-btn" type="button" aria-label="Close">✕</button>
+      <div class="modal-head">
+        <h2 data-i18n="helpModalTitle">Rules</h2>
+        <button id="btn-close-help" class="chip-btn" type="button">✕</button>
       </div>
 
-      <div class="modal-tabs" role="tablist">
-        <button id="tab-btn-roles" class="tab-btn active" type="button" role="tab" aria-selected="true" data-i18n="tabRoles">
-          All Roles Reference
-        </button>
-        <button id="tab-btn-how" class="tab-btn" type="button" role="tab" aria-selected="false" data-i18n="tabHow">
-          How to Play
-        </button>
+      <div class="modal-tabs">
+        <button id="tab-btn-roles" class="tab-btn active" type="button" data-i18n="tabRoles">All Roles</button>
+        <button id="tab-btn-how" class="tab-btn" type="button" data-i18n="tabHow">How to Play</button>
       </div>
 
       <div class="modal-body">
-        <div id="tab-panel-roles" class="tab-panel active">
-          <input
-            id="role-search"
-            class="search-input"
-            type="search"
-            autocomplete="off"
-            placeholder="Search roles..."
-          />
-          <div id="help-roles-list" class="help-roles-list"></div>
-          <p id="help-no-results" class="muted empty-search hidden" data-i18n="noRoleResults">
-            No matching roles found.
-          </p>
+        <div id="tab-panel-roles" class="tab-panel">
+          <input id="role-search" class="search-input" type="search" autocomplete="off" />
+          <div id="help-roles-list" class="roster-list"></div>
+          <p id="help-no-results" class="muted hidden" data-i18n="noRoleResults">No results</p>
         </div>
-
-        <div id="tab-panel-how" class="tab-panel">
-          <div id="how-to-play-content" class="how-list"></div>
+        <div id="tab-panel-how" class="tab-panel hidden">
+          <div id="how-to-play-content" class="roster-list"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Local APK vendor libraries (with web CDN fallback if opened directly in browser) -->
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-height:auto">
+      <div class="modal-head">
+        <h2 id="confirm-title">Confirm</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-msg" style="margin:0"></p>
+        <div class="grid-2" style="margin-top:8px">
+          <button id="btn-confirm-no" class="btn btn-secondary" type="button" data-i18n="cancelBtn">Cancel</button>
+          <button id="btn-confirm-yes" class="btn btn-primary" type="button" data-i18n="confirmYes">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="vendor/qrcode.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'"></script>
   <script src="vendor/jsQR.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'"></script>
 
@@ -1038,91 +1119,129 @@
     (() => {
       'use strict';
 
+      // Minimal crisp geometric SVG icons
+      const ICONS = {
+        back: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
+        chevron: '<svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>',
+        book: '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+        crown: '<svg viewBox="0 0 24 24"><path d="M3 18h18l-2-10-4 4-3-6-3 6-4-4z"/><path d="M3 21h18"/></svg>',
+        qr: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>',
+        scan: '<svg viewBox="0 0 24 24"><path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3"/><line x1="4" y1="12" x2="20" y2="12"/></svg>',
+        lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+        boss: '<svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>',
+        silencer: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>',
+        dagger: '<svg viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/></svg>',
+        mayor: '<svg viewBox="0 0 24 24"><path d="M12 3v18M5 8h14M5 8l-2 6h4zM19 8l-2 6h4zM8 21h8"/></svg>',
+        doctor: '<svg viewBox="0 0 24 24"><path d="M12 2L4 5v6.5c0 5.2 3.4 9.7 8 10.5 4.6-.8 8-5.3 8-10.5V5z"/><path d="M12 8v6M9 11h6"/></svg>',
+        detective: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+        hunter: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>',
+        jester: '<svg viewBox="0 0 24 24"><polygon points="12 2 19 9 12 22 5 9"/></svg>',
+        town: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>'
+      };
+
+      const STORAGE_KEY = 'mafia_qr_session_v12';
+
       const I18N = {
         en: {
           appTitle: 'Mafia QR',
           langSwitch: 'عربي',
-          helpBtn: '? Rules',
-          offlineReady: 'Offline Ready',
-          homeHeading: 'No Wi-Fi. No Paper. Just Play.',
-          homeSub: 'Deal secret Mafia roles offline using QR codes. Choose your mode below:',
-          modeHostTitle: 'Host / Role Distributor',
-          modeHostDesc: 'Configure roles, shuffle deck & display QR codes',
-          modePlayerTitle: 'Player / QR Scanner',
-          modePlayerDesc: "Scan the Host's screen to receive your secret role",
-          setupTitle: 'Game Setup',
-          setupSubtitle: 'Set total players and choose how many of each role to include.',
+          helpBtn: 'Rules',
+          modeHostTitle: 'Distributor / Host',
+          modeHostSub: 'Setup, deal QR & manage round',
+          modePlayerTitle: 'Player / Scanner',
+          modePlayerSub: 'Scan QR to get role',
           totalPlayers: 'Total Players',
-          fillTown: 'Fill Remaining as Town',
-          dealRolesBtn: 'Shuffle & Deal Roles',
-          assignedLabel: (a, t) => `${a} / ${t} assigned`,
-          errMismatch: 'Total assigned roles must equal total players.',
-          errNeedMafia: 'Include at least 1 Mafia player.',
-          playerProgress: (i, t) => `Player ${i} of ${t}`,
-          gameTag: (id) => `Game #${id}`,
-          qrHint: 'Ask this player to scan the QR code below',
+          hostPlaysLabel: 'Organizer is also a player',
+          fillTown: 'Fill Town',
+          dealRolesBtn: 'Shuffle & Deal',
+          assignedLabel: (a, t) => `${a} / ${t}`,
+          errMismatch: 'Assigned roles must match total players.',
+          errNeedMafia: 'Need at least 1 Mafia.',
+          playerProgress: (i, t) => `Player ${i} / ${t}`,
+          organizerTurn: 'Organizer (Player #1)',
+          gameTag: (id) => `#${id}`,
           prevPlayer: 'Previous',
-          nextPlayer: 'Next Player',
-          finishDeal: 'Finish Dealing',
-          allDealtTitle: 'All Roles Distributed!',
-          allDealtSub: 'Put the town to sleep. Use the Day Discussion Timer and Moderator Sheet below.',
-          timerTitle: 'Day Discussion Timer',
+          nextPlayer: 'Next',
+          finishDeal: 'Start Round',
+          statGood: 'Living Good',
+          statMafia: 'Living Mafia',
+          statStartMafia: 'Start Mafia',
+          timerTitle: 'Day Timer',
           timerReady: 'Ready',
           timerRunning: 'Running',
           timerPaused: 'Paused',
-          timerDone: "Time's Up!",
-          preset3m: '3 Min',
-          preset5m: '5 Min',
-          timerStart: 'Start Timer',
+          timerDone: "Time's Up",
+          timerStart: 'Start',
           timerPause: 'Pause',
           timerResume: 'Resume',
           timerReset: 'Reset',
-          holdModSheet: 'Hold to View Moderator Sheet',
-          resetRoundBtn: 'Reset / New Round',
-          changeRolesBtn: 'Change Players or Roles',
-          playerModeTitle: 'Player Mode',
-          playerModeSub: "Point your camera at the Moderator's screen when it is your turn.",
-          scanRoleBtn: 'Scan Role QR',
+          scanDeadBtn: 'Scan Eliminated Player QR',
+          selfDieBtn: 'Mark Self Eliminated (#1)',
           cancelBtn: 'Cancel',
-          cameraError: 'Camera permission is required to scan QR codes. Please allow Camera access in your phone settings.',
-          invalidQr: 'Invalid Mafia QR code. Make sure you are scanning the Host screen.',
-          playerMeta: (p, g) => `Player #${p} • Game #${g}`,
-          roleHiddenTitle: 'Your Role is Hidden',
-          roleHiddenSub: 'Make sure nobody is looking at your screen, then press and hold below.',
+          playersStatus: 'Players',
+          holdModSheet: 'Hold to View Secret Roles',
+          nextRoundBtn: 'Next Round',
+          endMatchesBtn: 'End Matches',
+          roundLabel: (n) => `Round ${n}`,
+          aliveTxt: 'Alive',
+          deadTxt: 'Dead',
+          eliminateTxt: 'Eliminate',
+          scanRoleBtn: 'Scan Role QR',
+          cameraError: 'Camera permission required.',
+          invalidQr: 'Invalid QR code.',
+          wrongGameQr: 'QR belongs to another match.',
+          alreadyDead: 'Player already eliminated.',
+          winTown: 'GOOD PEOPLE WIN — All Mafia Eliminated!',
+          winMafia: 'MAFIA WINS — Good Count Reached Starting Mafia!',
+          inheritedNamed: (p, r) => `Player #${p} inherited ${r}!`,
+          inheritedAnon: (r) => `A normal Mafia inherited ${r}!`,
+          eliminatedNotice: (p, r) => `Eliminated: Player #${p} (${r})`,
+          playerMeta: (p, g) => `Player #${p} • #${g}`,
+          leaveMatchBtn: 'End Match',
+          roleHiddenTitle: 'Role Hidden',
           holdToReveal: 'Hold to Reveal Role',
-          scanAnother: 'Scan Another Code',
+          mayorRevealBtn: 'Reveal as Mayor (3 Votes)',
+          mayorHideBtn: 'Hide Mayor Badge',
+          mayorPublicBanner: 'MAYOR • 3 VOTES',
+          diedShowQrBtn: 'Eliminated? Show QR',
+          showDeathQrTitle: 'Show QR to Distributor',
+          closeBtn: 'Close',
           abilityLabel: 'Ability',
           winCondLabel: 'Win Condition',
-          helpModalTitle: 'Help & Game Rules',
-          tabRoles: 'All Roles Reference',
+          helpModalTitle: 'Rules & Roles',
+          tabRoles: 'All Roles',
           tabHow: 'How to Play',
-          searchPlaceholder: 'Search roles (e.g. Doctor, Mafia)...',
-          noRoleResults: 'No matching roles found.',
-          nightActionLabel: 'Night / Ability',
+          searchPlaceholder: 'Search roles...',
+          noRoleResults: 'No matching roles.',
+          confirmYes: 'Confirm',
+          confirmEndHostTitle: 'End Continuous Matches?',
+          confirmEndHostMsg: 'All current match data and role fairness history will be cleared.',
+          confirmEndPlayerTitle: 'Leave Match?',
+          confirmEndPlayerMsg: 'Your scanned role will be cleared from this device.',
+          confirmDeathQrTitle: 'Show Elimination QR?',
+          confirmDeathQrMsg: 'Only show this to the Distributor when you are eliminated.',
           teamNames: {
-            mafia: 'Mafia Team',
-            town: 'Town Team',
-            neutral: 'Neutral (Solo)'
+            mafia: 'Mafia',
+            town: 'Good',
+            neutral: 'Neutral'
           },
           howToPlay: [
             {
-              icon: '🌙',
-              title: 'Night Phase (Secret Actions)',
+              title: 'Night Phase',
               steps: [
-                'The Moderator says: "Everyone, close your eyes."',
-                'Mafia wake up: They silently recognize each other and point to one player to eliminate, then go back to sleep.',
-                'Doctor wakes up: They silently point to one player to protect from tonight’s elimination, then sleep.',
-                'Detective wakes up: They point to one player; the Moderator silently signals whether that player is Mafia (thumbs up/down), then they sleep.'
+                'Everyone closes eyes.',
+                'Mafia Boss & Mafia wake up to pick one elimination target.',
+                'Silencing Mafia wakes up to silence one player for the next Day.',
+                'Doctor protects one player; Detective checks one player.'
               ]
             },
             {
-              icon: '☀️',
-              title: 'Day Phase (Debate & Vote)',
+              title: 'Day Phase & Winning',
               steps: [
-                'Everyone opens their eyes. The Moderator announces who was eliminated overnight (or if the Doctor saved the target).',
-                'Note: If the Hunter is eliminated at any time, they immediately choose one other player to eliminate with them.',
-                'Start the Day Discussion Timer (3 or 5 minutes) while surviving players debate, defend themselves, and share clues.',
-                'Hold a majority vote to eliminate one suspect. If the Town votes out the Jester, the Jester wins immediately! Otherwise, repeat Night & Day until Mafia or Town wins.'
+                'Moderator announces overnight events & starts the custom Day Timer.',
+                'Mayor may reveal publicly at any time to cast 3 votes instead of 1.',
+                'When a player dies, Distributor scans their QR to remove them. If Boss or Silencer dies, a normal Mafia takes over.',
+                'Good wins when all Mafia are eliminated. Mafia wins when living Good equals starting Mafia.'
               ]
             }
           ]
@@ -1130,87 +1249,103 @@
         ar: {
           appTitle: 'مافيا QR',
           langSwitch: 'English',
-          helpBtn: '؟ القواعد',
-          offlineReady: 'جاهز بدون إنترنت',
-          homeHeading: 'بدون إنترنت. بدون ورق. ابدأ اللعب فوراً.',
-          homeSub: 'وزّع أدوار لعبة المافيا سراً عبر رموز QR. اختر وضعك:',
-          modeHostTitle: 'المُدير / موزّع الأدوار',
-          modeHostDesc: 'حدّد عدد اللاعبين والأدوار واخلط البطاقات واعرض رموز QR',
-          modePlayerTitle: 'لاعب / ماسح الرمز',
-          modePlayerDesc: 'امسح شاشة المُدير بالكاميرا لمعرفة دورك السري',
-          setupTitle: 'إعداد اللعبة',
-          setupSubtitle: 'اختر العدد الإجمالي للاعبين وعدد كل دور في الجولة.',
-          totalPlayers: 'إجمالي اللاعبين',
-          fillTown: 'إكمال الباقي كمواطنين',
-          dealRolesBtn: 'خلط وتوزيع الأدوار',
-          assignedLabel: (a, t) => `تم توزيع ${a} من ${t}`,
-          errMismatch: 'يجب أن يساوي مجموع الأدوار إجمالي عدد اللاعبين.',
-          errNeedMafia: 'يجب وجود لاعب مافيا واحد على الأقل.',
-          playerProgress: (i, t) => `اللاعب ${i} من ${t}`,
-          gameTag: (id) => `جولة #${id}`,
-          qrHint: 'اطلب من هذا اللاعب مسح رمز QR التالي',
+          helpBtn: 'القواعد',
+          modeHostTitle: 'المُوزّع / المُدير',
+          modeHostSub: 'الإعداد، توزيع QR وإدارة الجولة',
+          modePlayerTitle: 'لاعب / الماسح',
+          modePlayerSub: 'امسح QR لمعرفة دورك',
+          totalPlayers: 'عدد اللاعبين',
+          hostPlaysLabel: 'المُوزّع يلعب مع المجموعة',
+          fillTown: 'إكمال كمواطنين',
+          dealRolesBtn: 'خلط وتوزيع',
+          assignedLabel: (a, t) => `${a} / ${t}`,
+          errMismatch: 'مجموع الأدوار يجب أن يساوي عدد اللاعبين.',
+          errNeedMafia: 'يلزم وجود مافيا واحد على الأقل.',
+          playerProgress: (i, t) => `لاعب ${i} / ${t}`,
+          organizerTurn: 'المُوزّع (لاعب #1)',
+          gameTag: (id) => `#${id}`,
           prevPlayer: 'السابق',
-          nextPlayer: 'اللاعب التالي',
-          finishDeal: 'إنهاء التوزيع',
-          allDealtTitle: 'تم توزيع جميع الأدوار!',
-          allDealtSub: 'أغمضوا أعينكم لتبدأ الليلة. استخدم مؤقت النقاش وورقة المدير بالأسفل.',
-          timerTitle: 'مؤقت نقاش النهار',
+          nextPlayer: 'التالي',
+          finishDeal: 'بدء الجولة',
+          statGood: 'الصالحون الأحياء',
+          statMafia: 'المافيا الأحياء',
+          statStartMafia: 'مافيا البداية',
+          timerTitle: 'مؤقت النهار',
           timerReady: 'جاهز',
-          timerRunning: 'قيد التشغيل',
-          timerPaused: 'متوقف مؤقتاً',
-          timerDone: 'انتهى الوقت!',
-          preset3m: '3 دقائق',
-          preset5m: '5 دقائق',
-          timerStart: 'بدء المؤقت',
-          timerPause: 'إيقاف مؤقت',
+          timerRunning: 'يعمل',
+          timerPaused: 'متوقف',
+          timerDone: 'انتهى الوقت',
+          timerStart: 'ابدأ',
+          timerPause: 'إيقاف',
           timerResume: 'استئناف',
-          timerReset: 'إعادة ضبط',
-          holdModSheet: 'اضغط مطولاً لعرض ورقة المدير',
-          resetRoundBtn: 'إعادة ضبط / جولة جديدة',
-          changeRolesBtn: 'تغيير اللاعبين أو الأدوار',
-          playerModeTitle: 'وضع اللاعب',
-          playerModeSub: 'وجّه الكاميرا نحو شاشة المُدير عندما يحين دورك.',
-          scanRoleBtn: 'مسح رمز الدور (QR)',
+          timerReset: 'إعادة',
+          scanDeadBtn: 'مسح QR لاعب خرج',
+          selfDieBtn: 'تسجيل خروجي (لاعب #1)',
           cancelBtn: 'إلغاء',
-          cameraError: 'يلزم منح إذن الكاميرا لمسح رموز QR. يرجى السماح بالوصول للكاميرا من إعدادات الهاتف.',
-          invalidQr: 'رمز QR غير صالح. تأكد من مسح شاشة المُدير الخاصة باللعبة.',
-          playerMeta: (p, g) => `لاعب #${p} • جولة #${g}`,
-          roleHiddenTitle: 'دورك مخفي للخصوصية',
-          roleHiddenSub: 'تأكد من عدم نظر أحد إلى شاشتك، ثم اضغط مع الاستمرار بالأسفل.',
+          playersStatus: 'اللاعبون',
+          holdModSheet: 'اضغط مطولاً لكشف الأدوار',
+          nextRoundBtn: 'جولة جديدة',
+          endMatchesBtn: 'إنهاء المباريات',
+          roundLabel: (n) => `جولة ${n}`,
+          aliveTxt: 'حي',
+          deadTxt: 'خرج',
+          eliminateTxt: 'إخراج',
+          scanRoleBtn: 'مسح رمز الدور QR',
+          cameraError: 'يلزم إذن الكاميرا.',
+          invalidQr: 'رمز QR غير صالح.',
+          wrongGameQr: 'الرمز يخص جولة أخرى.',
+          alreadyDead: 'تم تسجيل خروج هذا اللاعب مسبقاً.',
+          winTown: 'فوز الصالحين — تم إخراج جميع المافيا!',
+          winMafia: 'فوز المافيا — تساوى الصالحون مع عدد المافيا الابتدائي!',
+          inheritedNamed: (p, r) => `لاعب #${p} تولّى دور ${r}!`,
+          inheritedAnon: (r) => `أحد المافيا العاديين تولّى دور ${r}!`,
+          eliminatedNotice: (p, r) => `خرج: لاعب #${p} (${r})`,
+          playerMeta: (p, g) => `لاعب #${p} • #${g}`,
+          leaveMatchBtn: 'إنهاء الدور',
+          roleHiddenTitle: 'الدور مخفي',
           holdToReveal: 'اضغط مطولاً لإظهار الدور',
-          scanAnother: 'مسح رمز آخر',
+          mayorRevealBtn: 'كشف عمدة الصالحين (3 أصوات)',
+          mayorHideBtn: 'إخفاء شارة العمدة',
+          mayorPublicBanner: 'عمدة الصالحين • 3 أصوات',
+          diedShowQrBtn: 'خرجت؟ اعرض QR للموزّع',
+          showDeathQrTitle: 'اعرض الرمز للمُوزّع',
+          closeBtn: 'إغلاق',
           abilityLabel: 'القدرة',
           winCondLabel: 'شرط الفوز',
-          helpModalTitle: 'المساعدة وقواعد اللعبة',
-          tabRoles: 'مرجع جميع الأدوار',
+          helpModalTitle: 'القواعد والأدوار',
+          tabRoles: 'جميع الأدوار',
           tabHow: 'طريقة اللعب',
-          searchPlaceholder: 'ابحث عن دور (مثل: الطبيب، المافيا)...',
-          noRoleResults: 'لا توجد أدوار مطابقة لبحثك.',
-          nightActionLabel: 'القدرة / الإجراء الليلي',
+          searchPlaceholder: 'ابحث عن دور...',
+          noRoleResults: 'لا توجد نتائج.',
+          confirmYes: 'تأكيد',
+          confirmEndHostTitle: 'إنهاء سلسلة المباريات؟',
+          confirmEndHostMsg: 'سيتم مسح بيانات الجولة الحالية وسجل توزيع الأدوار العادل.',
+          confirmEndPlayerTitle: 'الخروج من المباراة؟',
+          confirmEndPlayerMsg: 'سيتم مسح دورك المحفوظ على هذا الجهاز.',
+          confirmDeathQrTitle: 'عرض رمز الخروج؟',
+          confirmDeathQrMsg: 'اعرض هذا الرمز للمُوزّع فقط عند خروجك من اللعب.',
           teamNames: {
-            mafia: 'فريق المافيا',
-            town: 'فريق المدينة',
-            neutral: 'مستقل (منفرد)'
+            mafia: 'المافيا',
+            town: 'الصالحون',
+            neutral: 'مستقل'
           },
           howToPlay: [
             {
-              icon: '🌙',
-              title: 'مرحلة الليل (الأفعال السرية)',
+              title: 'مرحلة الليل',
               steps: [
-                'يقول المُدير: «الجميع يُغمض أعينه».',
-                'تستيقظ المافيا: يتعرف أفراد المافيا على بعضهم بصمت ويشيرون إلى لاعب واحد لإقصائه، ثم يعودون للنوم.',
-                'يستيقظ الطبيب: يشير بصمت إلى لاعب واحد لحمايته من الإقصاء هذه الليلة، ثم ينام.',
-                'يستيقظ المحقق: يشير إلى لاعب واحد؛ فيُعطيه المُدير إشارة صامتة إن كان من المافيا أم لا، ثم ينام.'
+                'يُغمض الجميع أعينهم.',
+                'يستيقظ شيخ المافيا وبقية المافيا لاختيار ضحية.',
+                'يستيقظ مافيا التسكيت لمنع لاعب من الكلام في النهار التالي.',
+                'يستيقظ الطبيب للحماية، والمحقق للكشف.'
               ]
             },
             {
-              icon: '☀️',
-              title: 'مرحلة النهار (النقاش والتصويت)',
+              title: 'مرحلة النهار والفوز',
               steps: [
-                'يفتح الجميع أعينهم. يُعلن المُدير عن اللاعب الذي تم إقصاؤه ليلاً (أو يخبرهم أن الطبيب أنقذ الضحية).',
-                'ملاحظة: إذا خرج الصياد في أي وقت (ليلاً أو نهاراً)، يختار فوراً لاعباً آخر ليخرج معه.',
-                'يبدأ المُدير «مؤقت نقاش النهار» (3 أو 5 دقائق) ليتحاور اللاعبون ويدافعوا عن أنفسهم ويكشفوا الشكوك.',
-                'يُجرى تصويت بالأغلبية لإخراج مشتبه به واحد. إذا أخرجوا المهرج بالتصويت يفوز المهرج فوراً! وإلا تتكرر الليلة والنهار حتى يفوز أحد الفريقين.'
+                'يعلن المُدير نتائج الليل ويشغّل مؤقت النهار المحدد.',
+                'يمكن لعمدة الصالحين كشف نفسه في أي وقت ليصبح تصويته بـ 3 أصوات.',
+                'عند خروج أي لاعب، يمسح المُوزّع رمزه لإزالته من الأحياء. وإذا خرج شيخ المافيا أو مافيا التسكيت يتولى مافيا عادي دوره.',
+                'يفوز الصالحون عند خروج كل المافيا، وتفوز المافيا عندما يتساوى عدد الصالحين الأحياء مع عدد المافيا الابتدائي.'
               ]
             }
           ]
@@ -1218,121 +1353,320 @@
       };
 
       const ROLES = {
-        mafia: {
-          id: 'mafia',
-          emoji: '🔪',
+        mafia_boss: {
+          id: 'mafia_boss',
+          ico: 'boss',
           team: 'mafia',
           en: {
-            name: 'Mafia',
-            ability: 'Each night, wake up secretly with fellow Mafia and choose one player to eliminate.',
-            win: 'Eliminate players until Mafia equals or outnumbers the Town.'
+            name: 'Mafia Boss (Sheikh)',
+            ability: 'Leads the Mafia and makes the final night kill choice. If eliminated, a normal Mafia inherits this role.',
+            win: 'Reduce living Good players to match starting Mafia count.'
           },
           ar: {
-            name: 'المافيا',
-            ability: 'في كل ليلة، تستيقظ سراً مع بقية المافيا وتختارون لاعباً لإقصائه.',
-            win: 'إقصاء اللاعبين حتى يصبح عدد المافيا مساوياً أو أكبر من عدد أهل المدينة.'
+            name: 'شيخ المافيا',
+            ability: 'قائد المافيا وصاحب القرار النهائي في الاغتيال الليلي. إذا خرج، يرث مافيا عادي دوره.',
+            win: 'وصول عدد الصالحين الأحياء لعدد المافيا الابتدائي.'
+          }
+        },
+        mafia_silencer: {
+          id: 'mafia_silencer',
+          ico: 'silencer',
+          team: 'mafia',
+          en: {
+            name: 'Silencing Mafia',
+            ability: 'Each night, silences one player so they cannot speak during the next Day. If eliminated, a normal Mafia inherits this role.',
+            win: 'Reduce living Good players to match starting Mafia count.'
+          },
+          ar: {
+            name: 'مافيا التسكيت',
+            ability: 'يختار لاعباً كل ليلة لمنعه من الكلام طوال النهار التالي. إذا خرج، يرث مافيا عادي دوره.',
+            win: 'وصول عدد الصالحين الأحياء لعدد المافيا الابتدائي.'
+          }
+        },
+        mafia_normal: {
+          id: 'mafia_normal',
+          ico: 'dagger',
+          team: 'mafia',
+          en: {
+            name: 'Mafia Member',
+            ability: 'Participates in night kills. Automatically takes over Boss or Silencer role if either is eliminated.',
+            win: 'Reduce living Good players to match starting Mafia count.'
+          },
+          ar: {
+            name: 'مافيا عادي',
+            ability: 'يشارك في الاغتيال الليلي، ويتولى دور شيخ المافيا أو مافيا التسكيت تلقائياً عند خروج أحدهما.',
+            win: 'وصول عدد الصالحين الأحياء لعدد المافيا الابتدائي.'
+          }
+        },
+        mayor: {
+          id: 'mayor',
+          ico: 'mayor',
+          team: 'town',
+          en: {
+            name: 'Mayor of the Good',
+            ability: 'May reveal identity publicly at any time during the Day to vote with 3 votes instead of 1.',
+            win: 'Eliminate all Mafia members.'
+          },
+          ar: {
+            name: 'عمدة الصالحين',
+            ability: 'يحق له كشف هويته علناً في أي وقت بالنهار ليحصل على 3 أصوات بدلاً من صوت واحد.',
+            win: 'إخراج جميع أفراد المافيا.'
           }
         },
         doctor: {
           id: 'doctor',
-          emoji: '🩺',
+          ico: 'doctor',
           team: 'town',
           en: {
             name: 'Doctor',
-            ability: 'Each night, choose one player to protect from elimination.',
-            win: 'Eliminate all Mafia members during the day votes.'
+            ability: 'Each night, protects one player from elimination.',
+            win: 'Eliminate all Mafia members.'
           },
           ar: {
             name: 'الطبيب',
-            ability: 'في كل ليلة، تختار لاعباً واحداً لحمايته من محاولة الاغتيال.',
-            win: 'اكتشاف وإخراج جميع أفراد المافيا بالتصويت نهاراً.'
+            ability: 'يحمي لاعباً واحداً كل ليلة من الاغتيال.',
+            win: 'إخراج جميع أفراد المافيا.'
           }
         },
         detective: {
           id: 'detective',
-          emoji: '🔍',
+          ico: 'detective',
           team: 'town',
           en: {
             name: 'Detective',
-            ability: 'Each night, investigate one player to learn if they belong to the Mafia.',
-            win: 'Eliminate all Mafia members during the day votes.'
+            ability: 'Each night, checks one player to learn if they are Mafia.',
+            win: 'Eliminate all Mafia members.'
           },
           ar: {
             name: 'المحقق',
-            ability: 'في كل ليلة، تتحقق من هوية لاعب واحد لتعرف إن كان من المافيا أم لا.',
-            win: 'اكتشاف وإخراج جميع أفراد المافيا بالتصويت نهاراً.'
+            ability: 'يتحقق كل ليلة من لاعب واحد لمعرفة إن كان من المافيا.',
+            win: 'إخراج جميع أفراد المافيا.'
           }
         },
         hunter: {
           id: 'hunter',
-          emoji: '🎯',
+          ico: 'hunter',
           team: 'town',
           en: {
             name: 'Hunter',
-            ability: 'If you are eliminated (night or day), immediately choose one other player to take down with you.',
-            win: 'Eliminate all Mafia members during the day votes.'
+            ability: 'Upon elimination, immediately takes down one other player.',
+            win: 'Eliminate all Mafia members.'
           },
           ar: {
             name: 'الصياد',
-            ability: 'إذا تم إقصاؤك (ليلاً أو بالتصويت نهاراً)، تختار لاعباً آخر ليخرج معك فوراً.',
-            win: 'اكتشاف وإخراج جميع أفراد المافيا بالتصويت نهاراً.'
-          }
-        },
-        jester: {
-          id: 'jester',
-          emoji: '🃏',
-          team: 'neutral',
-          en: {
-            name: 'Jester',
-            ability: 'You have no night action. Act suspicious to trick the Town into voting you out!',
-            win: 'Win instantly if the Town votes to eliminate you during the day.'
-          },
-          ar: {
-            name: 'المهرج',
-            ability: 'ليس لديك قدرة ليلية. تصرف بطريقة مثيرة للشك لتجعل اللاعبين يصوتون لإخراجك!',
-            win: 'تفوز فوراً وحدك إذا أجمع اللاعبون على إقصائك بالتصويت نهاراً.'
+            ability: 'عند خروجه يختار فوراً لاعباً آخر ليخرج معه.',
+            win: 'إخراج جميع أفراد المافيا.'
           }
         },
         town: {
           id: 'town',
-          emoji: '🏘️',
+          ico: 'town',
           team: 'town',
           en: {
             name: 'Townsperson',
-            ability: 'No special night ability. Listen closely, spot lies, and vote wisely during the day.',
-            win: 'Eliminate all Mafia members during the day votes.'
+            ability: 'Discusses and votes during the Day.',
+            win: 'Eliminate all Mafia members.'
           },
           ar: {
             name: 'مواطن',
-            ability: 'لا تملك قدرة ليلية. راقب النقاشات، اكشف الكاذبين، وصوّت بحكمة في النهار.',
-            win: 'اكتشاف وإخراج جميع أفراد المافيا بالتصويت نهاراً.'
+            ability: 'يشارك في النقاش والتصويت نهاراً.',
+            win: 'إخراج جميع أفراد المافيا.'
+          }
+        },
+        jester: {
+          id: 'jester',
+          ico: 'jester',
+          team: 'neutral',
+          en: {
+            name: 'Jester',
+            ability: 'No night action. Trick the Town into voting you out.',
+            win: 'Win solo if voted out during the Day.'
+          },
+          ar: {
+            name: 'المهرج',
+            ability: 'اخدع اللاعبين ليصوتوا على إخراجك.',
+            win: 'تفوز وحدك إذا أُخرجت بالتصويت نهاراً.'
           }
         }
       };
 
-      const ROLE_ORDER = ['mafia', 'doctor', 'detective', 'hunter', 'jester', 'town'];
+      const ROLE_ORDER = [
+        'mafia_boss',
+        'mafia_silencer',
+        'mafia_normal',
+        'mayor',
+        'doctor',
+        'detective',
+        'hunter',
+        'jester',
+        'town'
+      ];
 
-      const state = {
-        lang: localStorage.getItem('mafia_lang') || 'en',
-        view: 'view-home',
-        totalPlayers: 7,
-        counts: { mafia: 2, doctor: 1, detective: 1, hunter: 0, jester: 0, town: 3 },
-        deck: [],
-        gameId: '',
-        currentIndex: 0,
-        scanned: null,
+      function defaultState() {
+        return {
+          lang: localStorage.getItem('mafia_lang') || 'en',
+          sessionActive: false,
+          view: 'view-home',
+          totalPlayers: 8,
+          hostPlays: false,
+          counts: {
+            mafia_boss: 1,
+            mafia_silencer: 1,
+            mafia_normal: 0,
+            mayor: 1,
+            doctor: 1,
+            detective: 1,
+            hunter: 0,
+            jester: 0,
+            town: 3
+          },
+          roundNumber: 1,
+          roleHistory: {},
+          players: [],
+          startingMafiaCount: 0,
+          gameId: '',
+          currentIndex: 0,
+          matchWinner: null,
+          lastEvent: null,
+          scanned: null,
+          mayorPublic: false,
+          showDeathQr: false,
+          timerMinutes: 3,
+          timerSeconds: 0,
+          timerRemaining: 180,
+          timerRunning: false,
+          timerEndAt: null
+        };
+      }
+
+      let state = defaultState();
+      let runtime = {
         stream: null,
-        startingScan: false,
         rafId: null,
+        startingScan: false,
         lastScanCheck: 0,
-        timerPreset: 180,
-        timerRemaining: 180,
-        timerRunning: false,
-        timerInterval: null
+        timerInterval: null,
+        confirmCallback: null
       };
 
       const $ = (id) => document.getElementById(id);
 
+      // Hydrate static SVG icons
+      function mountStaticIcons() {
+        document.querySelectorAll('[data-ico]').forEach((el) => {
+          const key = el.getAttribute('data-ico');
+          if (ICONS[key]) el.innerHTML = ICONS[key];
+        });
+      }
+
+      // Android Notification Bar Safe-Area Calibration
+      function calibrateAndroidSafeArea() {
+        try {
+          const isNativeAndroid = window.Capacitor?.isNativePlatform?.() && window.Capacitor?.getPlatform?.() === 'android';
+          const probe = document.createElement('div');
+          probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none;';
+          document.body.appendChild(probe);
+          const insetTop = probe.getBoundingClientRect().height;
+          probe.remove();
+
+          if (isNativeAndroid && insetTop < 8) {
+            document.documentElement.style.setProperty('--native-top', '34px');
+            document.documentElement.style.setProperty('--native-bot', '18px');
+          }
+          window.Capacitor?.Plugins?.StatusBar?.setStyle?.({ style: 'DARK' });
+        } catch (_) {}
+      }
+
+      // Persistence
+      function saveSession() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            sessionActive: state.sessionActive,
+            view: state.view,
+            totalPlayers: state.totalPlayers,
+            hostPlays: state.hostPlays,
+            counts: state.counts,
+            roundNumber: state.roundNumber,
+            roleHistory: state.roleHistory,
+            players: state.players,
+            startingMafiaCount: state.startingMafiaCount,
+            gameId: state.gameId,
+            currentIndex: state.currentIndex,
+            matchWinner: state.matchWinner,
+            lastEvent: state.lastEvent,
+            scanned: state.scanned,
+            mayorPublic: state.mayorPublic,
+            timerMinutes: state.timerMinutes,
+            timerSeconds: state.timerSeconds,
+            timerRemaining: state.timerRemaining,
+            timerRunning: state.timerRunning,
+            timerEndAt: state.timerEndAt
+          }));
+        } catch (_) {}
+      }
+
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (!saved || !saved.sessionActive) return;
+
+          Object.assign(state, saved);
+          if (state.timerRunning && state.timerEndAt) {
+            const left = Math.max(0, Math.ceil((state.timerEndAt - Date.now()) / 1000));
+            state.timerRemaining = left;
+            if (left === 0) {
+              state.timerRunning = false;
+              state.timerEndAt = null;
+            }
+          }
+        } catch (_) {}
+      }
+
+      function wipeSessionToHome() {
+        stopAllScanners();
+        clearTimerInterval();
+        localStorage.removeItem(STORAGE_KEY);
+        const lang = state.lang;
+        state = defaultState();
+        state.lang = lang;
+        showView('view-home');
+      }
+
+      // Back-Swipe & Exit Lock during active match
+      function isMatchLockedView(viewId = state.view) {
+        return ['view-host-deal', 'view-host-done', 'view-player-role'].includes(viewId);
+      }
+
+      window.history.pushState({ appLock: true }, '');
+      window.addEventListener('popstate', () => {
+        window.history.pushState({ appLock: true }, '');
+        if (!$('help-modal').classList.contains('hidden')) {
+          closeHelpModal();
+        } else if (!$('confirm-modal').classList.contains('hidden')) {
+          closeConfirmModal();
+        } else if (state.view === 'view-host-setup' || state.view === 'view-player-scan') {
+          showView('view-home');
+        }
+        // Locked views ignore back-swipe so match data is never lost
+      });
+
+      if (window.Capacitor?.Plugins?.App) {
+        window.Capacitor.Plugins.App.addListener('backButton', () => {
+          if (!$('help-modal').classList.contains('hidden')) {
+            closeHelpModal();
+          } else if (!$('confirm-modal').classList.contains('hidden')) {
+            closeConfirmModal();
+          } else if (state.view === 'view-host-setup' || state.view === 'view-player-scan') {
+            showView('view-home');
+          } else if (state.view === 'view-home') {
+            window.Capacitor.Plugins.App.exitApp();
+          }
+        });
+      }
+
+      // Language & RTL
       function applyLanguage() {
         const t = I18N[state.lang];
         document.documentElement.lang = state.lang;
@@ -1351,7 +1685,7 @@
         renderTimerUI();
         renderHelpModalContent();
         if (state.view === 'view-host-deal') renderDealScreen();
-        if (state.view === 'view-host-done') renderModSheet();
+        if (state.view === 'view-host-done') renderConsole();
         if (state.view === 'view-player-role' && state.scanned) renderScannedRole();
       }
 
@@ -1361,20 +1695,21 @@
         applyLanguage();
       });
 
+      // Navigation
       function showView(viewId) {
-        if (state.view === 'view-player-scan' && viewId !== 'view-player-scan') {
-          stopScanner();
-        }
-        if (state.view === 'view-host-done' && viewId !== 'view-host-done') {
-          pauseDayTimer();
+        if (viewId !== 'view-player-scan' && viewId !== 'view-host-done') {
+          stopAllScanners();
         }
         state.view = viewId;
         document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
         $(viewId).classList.add('active');
-        $('back-home-btn').classList.toggle('hidden', viewId === 'view-home');
+
+        const showBack = viewId === 'view-host-setup' || viewId === 'view-player-scan';
+        $('back-btn').classList.toggle('hidden', !showBack);
+        saveSession();
       }
 
-      $('back-home-btn').addEventListener('click', () => showView('view-home'));
+      $('back-btn').addEventListener('click', () => showView('view-home'));
       $('btn-mode-host').addEventListener('click', () => {
         renderSetup();
         showView('view-host-setup');
@@ -1386,18 +1721,25 @@
         showView('view-player-scan');
       });
 
-      // Android Hardware Back Button support in Capacitor APK
-      if (window.Capacitor?.Plugins?.App) {
-        window.Capacitor.Plugins.App.addListener('backButton', () => {
-          if (!$('help-modal').classList.contains('hidden')) {
-            closeHelpModal();
-          } else if (state.view !== 'view-home') {
-            showView('view-home');
-          } else {
-            window.Capacitor.Plugins.App.exitApp();
-          }
-        });
+      // Confirm Modal
+      function openConfirmModal(title, msg, onYes) {
+        $('confirm-title').textContent = title;
+        $('confirm-msg').textContent = msg;
+        runtime.confirmCallback = onYes;
+        $('confirm-modal').classList.remove('hidden');
       }
+
+      function closeConfirmModal() {
+        $('confirm-modal').classList.add('hidden');
+        runtime.confirmCallback = null;
+      }
+
+      $('btn-confirm-no').addEventListener('click', closeConfirmModal);
+      $('btn-confirm-yes').addEventListener('click', () => {
+        const cb = runtime.confirmCallback;
+        closeConfirmModal();
+        if (cb) cb();
+      });
 
       // Help / Rules Modal
       function openHelpModal() {
@@ -1409,67 +1751,59 @@
         $('help-modal').classList.add('hidden');
       }
 
-      function switchHelpTab(tabName) {
-        const isRoles = tabName === 'roles';
+      function switchHelpTab(tab) {
+        const isRoles = tab === 'roles';
         $('tab-btn-roles').classList.toggle('active', isRoles);
-        $('tab-btn-roles').setAttribute('aria-selected', String(isRoles));
         $('tab-btn-how').classList.toggle('active', !isRoles);
-        $('tab-btn-how').setAttribute('aria-selected', String(!isRoles));
-
-        $('tab-panel-roles').classList.toggle('active', isRoles);
-        $('tab-panel-how').classList.toggle('active', !isRoles);
+        $('tab-panel-roles').classList.toggle('hidden', !isRoles);
+        $('tab-panel-how').classList.toggle('hidden', isRoles);
       }
 
       function renderHelpModalContent() {
         const t = I18N[state.lang];
-        const query = $('role-search').value.trim().toLowerCase();
+        const q = $('role-search').value.trim().toLowerCase();
+        const list = $('help-roles-list');
+        list.innerHTML = '';
 
-        const rolesContainer = $('help-roles-list');
-        rolesContainer.innerHTML = '';
-
-        const matchingRoles = ROLE_ORDER.filter((roleId) => {
-          if (!query) return true;
-          const role = ROLES[roleId];
-          const haystack = [
-            role.en.name, role.en.ability, role.en.win,
-            role.ar.name, role.ar.ability, role.ar.win,
-            I18N.en.teamNames[role.team], I18N.ar.teamNames[role.team]
-          ].join(' ').toLowerCase();
-          return haystack.includes(query);
+        const matches = ROLE_ORDER.filter((id) => {
+          if (!q) return true;
+          const r = ROLES[id];
+          return [r.en.name, r.en.ability, r.ar.name, r.ar.ability, I18N.en.teamNames[r.team], I18N.ar.teamNames[r.team]]
+            .join(' ')
+            .toLowerCase()
+            .includes(q);
         });
 
-        $('help-no-results').classList.toggle('hidden', matchingRoles.length > 0);
-
-        matchingRoles.forEach((roleId) => {
-          const role = ROLES[roleId];
-          const localeRole = role[state.lang];
+        $('help-no-results').classList.toggle('hidden', matches.length > 0);
+        matches.forEach((id) => {
+          const r = ROLES[id];
+          const lr = r[state.lang];
           const card = document.createElement('div');
-          card.className = 'ref-role-card';
+          card.className = 'panel';
           card.innerHTML = `
-            <div class="ref-role-head">
-              <div class="ref-role-title">
-                <span>${role.emoji}</span>
-                <span>${localeRole.name}</span>
-              </div>
-              <span class="team-badge team-${role.team}">${t.teamNames[role.team]}</span>
+            <div class="row-between" style="margin-bottom:6px">
+              <span class="role-meta-left">
+                <span class="ico">${ICONS[r.ico]}</span>
+                <strong>${lr.name}</strong>
+              </span>
+              <span class="tag tag-${r.team}">${t.teamNames[r.team]}</span>
             </div>
-            <p class="ref-line"><span class="ref-label">${t.nightActionLabel}:</span> ${localeRole.ability}</p>
-            <p class="ref-line"><span class="ref-label">${t.winCondLabel}:</span> ${localeRole.win}</p>
+            <div class="muted" style="color:var(--text);margin-bottom:4px"><strong>${t.abilityLabel}:</strong> ${lr.ability}</div>
+            <div class="muted"><strong>${t.winCondLabel}:</strong> ${lr.win}</div>
           `;
-          rolesContainer.appendChild(card);
+          list.appendChild(card);
         });
 
-        const howContainer = $('how-to-play-content');
-        howContainer.innerHTML = '';
-        t.howToPlay.forEach((section) => {
+        const how = $('how-to-play-content');
+        how.innerHTML = '';
+        t.howToPlay.forEach((sec) => {
           const card = document.createElement('div');
-          card.className = 'how-card';
-          const stepsHtml = section.steps.map((s) => `<li>${s}</li>`).join('');
+          card.className = 'panel';
           card.innerHTML = `
-            <h3><span>${section.icon}</span><span>${section.title}</span></h3>
-            <ol class="how-steps">${stepsHtml}</ol>
+            <strong>${sec.title}</strong>
+            <ol class="how-steps">${sec.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
           `;
-          howContainer.appendChild(card);
+          how.appendChild(card);
         });
       }
 
@@ -1478,72 +1812,73 @@
       $('help-modal').addEventListener('click', (e) => {
         if (e.target === $('help-modal')) closeHelpModal();
       });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !$('help-modal').classList.contains('hidden')) {
-          closeHelpModal();
-        }
-      });
       $('tab-btn-roles').addEventListener('click', () => switchHelpTab('roles'));
       $('tab-btn-how').addEventListener('click', () => switchHelpTab('how'));
       $('role-search').addEventListener('input', renderHelpModalContent);
 
       // Host Setup
+      function getTotalMafiaConfigured() {
+        return state.counts.mafia_boss + state.counts.mafia_silencer + state.counts.mafia_normal;
+      }
+
       function getAssignedTotal() {
-        return Object.values(state.counts).reduce((sum, n) => sum + n, 0);
+        return ROLE_ORDER.reduce((sum, id) => sum + (state.counts[id] || 0), 0);
       }
 
       function renderSetup() {
         const t = I18N[state.lang];
         $('total-players-val').textContent = state.totalPlayers;
+        $('host-plays-pill').classList.toggle('on', state.hostPlays);
+        $('btn-toggle-host-plays').setAttribute('aria-checked', String(state.hostPlays));
 
-        const listEl = $('role-counters');
-        listEl.innerHTML = '';
+        const list = $('role-counters');
+        list.innerHTML = '';
 
-        ROLE_ORDER.forEach((roleId) => {
-          const role = ROLES[roleId];
+        ROLE_ORDER.forEach((id) => {
+          const r = ROLES[id];
           const row = document.createElement('div');
           row.className = 'role-row';
           row.innerHTML = `
-            <div class="role-row-info">
-              <span class="role-row-emoji">${role.emoji}</span>
+            <div class="role-meta-left">
+              <span class="ico">${ICONS[r.ico]}</span>
               <div>
-                <span class="role-row-name">${role[state.lang].name}</span>
-                <span class="role-row-team">${t.teamNames[role.team]}</span>
+                <span class="role-title-sm">${r[state.lang].name}</span>
+                <span class="role-team-sub">${t.teamNames[r.team]}</span>
               </div>
             </div>
             <div class="stepper">
-              <button class="step-btn" type="button" data-role="${roleId}" data-delta="-1">−</button>
-              <span class="step-val">${state.counts[roleId]}</span>
-              <button class="step-btn" type="button" data-role="${roleId}" data-delta="1">+</button>
+              <button class="step-btn" type="button" data-role="${id}" data-delta="-1">−</button>
+              <span class="step-val">${state.counts[id]}</span>
+              <button class="step-btn" type="button" data-role="${id}" data-delta="1">+</button>
             </div>
           `;
-          listEl.appendChild(row);
+          list.appendChild(row);
         });
 
         const assigned = getAssignedTotal();
         $('assigned-summary').textContent = t.assignedLabel(assigned, state.totalPlayers);
 
-        const errEl = $('setup-error');
-        let errMsg = '';
-        if (assigned !== state.totalPlayers) {
-          errMsg = t.errMismatch;
-        } else if (state.counts.mafia < 1) {
-          errMsg = t.errNeedMafia;
-        }
+        let err = '';
+        if (assigned !== state.totalPlayers) err = t.errMismatch;
+        else if (getTotalMafiaConfigured() < 1) err = t.errNeedMafia;
 
-        errEl.textContent = errMsg;
-        errEl.classList.toggle('hidden', !errMsg);
-        $('btn-start-deal').disabled = Boolean(errMsg);
+        $('setup-error').textContent = err;
+        $('setup-error').classList.toggle('hidden', !err);
+        $('btn-start-deal').disabled = Boolean(err);
       }
+
+      $('btn-toggle-host-plays').addEventListener('click', () => {
+        state.hostPlays = !state.hostPlays;
+        renderSetup();
+      });
 
       $('role-counters').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-role]');
         if (!btn) return;
-        const roleId = btn.dataset.role;
-        const delta = Number(btn.dataset.delta);
-        const nextVal = state.counts[roleId] + delta;
-        if (nextVal < 0 || nextVal > 24) return;
-        state.counts[roleId] = nextVal;
+        const id = btn.dataset.role;
+        const next = state.counts[id] + Number(btn.dataset.delta);
+        if (next < 0 || next > 24) return;
+        state.counts[id] = next;
         renderSetup();
       });
 
@@ -1562,22 +1897,73 @@
       });
 
       $('btn-fill-town').addEventListener('click', () => {
-        const nonTown = ROLE_ORDER
-          .filter((r) => r !== 'town')
-          .reduce((sum, r) => sum + state.counts[r], 0);
+        const nonTown = ROLE_ORDER.filter((r) => r !== 'town').reduce((s, r) => s + state.counts[r], 0);
         state.counts.town = Math.max(0, state.totalPlayers - nonTown);
         renderSetup();
       });
 
+      // Fair Crypto Fisher-Yates + History-Aware Scoring
+      function secureRandInt(max) {
+        const arr = new Uint32Array(1);
+        crypto.getRandomValues(arr);
+        return arr[0] % max;
+      }
+
       function secureShuffle(arr) {
         const copy = [...arr];
-        const rand = new Uint32Array(1);
         for (let i = copy.length - 1; i > 0; i--) {
-          crypto.getRandomValues(rand);
-          const j = rand[0] % (i + 1);
+          const j = secureRandInt(i + 1);
           [copy[i], copy[j]] = [copy[j], copy[i]];
         }
         return copy;
+      }
+
+      function fairHistoryShuffle(rawDeck) {
+        const n = rawDeck.length;
+        const hasHistory = Object.keys(state.roleHistory).length > 0;
+        if (!hasHistory) return secureShuffle(rawDeck);
+
+        let bestDeck = null;
+        let bestScore = Infinity;
+
+        // Evaluate 300 cryptographically random permutations and pick the fairest one
+        for (let attempt = 0; attempt < 300; attempt++) {
+          const candidate = secureShuffle(rawDeck);
+          let penalty = 0;
+
+          for (let p = 0; p < n; p++) {
+            const roleId = candidate[p];
+            const team = ROLES[roleId].team;
+            const h = state.roleHistory[p];
+            if (!h) continue;
+
+            if (h.lastRole === roleId) penalty += 120;
+            if (h.lastTeam === team) penalty += 40;
+            penalty += (h.counts[roleId] || 0) * 14;
+            penalty += (h.teamCounts[team] || 0) * 10;
+          }
+
+          if (penalty < bestScore) {
+            bestScore = penalty;
+            bestDeck = candidate;
+            if (bestScore === 0) break;
+          }
+        }
+        return bestDeck;
+      }
+
+      function recordRoundHistory(players) {
+        players.forEach((p, idx) => {
+          if (!state.roleHistory[idx]) {
+            state.roleHistory[idx] = { lastRole: null, lastTeam: null, counts: {}, teamCounts: {} };
+          }
+          const h = state.roleHistory[idx];
+          const team = ROLES[p.roleId].team;
+          h.lastRole = p.roleId;
+          h.lastTeam = team;
+          h.counts[p.roleId] = (h.counts[p.roleId] || 0) + 1;
+          h.teamCounts[team] = (h.teamCounts[team] || 0) + 1;
+        });
       }
 
       function randomGameId() {
@@ -1587,209 +1973,376 @@
         return Array.from(bytes, (b) => chars[b % chars.length]).join('');
       }
 
-      function startNewShuffledDeck() {
-        stopDayTimer(true);
-        state.deck = [];
+      function dealNewRound() {
+        clearTimerInterval();
+        state.timerRunning = false;
+        state.timerEndAt = null;
+        state.timerRemaining = state.timerMinutes * 60 + state.timerSeconds;
+
         const rawDeck = [];
-        ROLE_ORDER.forEach((roleId) => {
-          for (let i = 0; i < state.counts[roleId]; i++) {
-            rawDeck.push(roleId);
-          }
+        ROLE_ORDER.forEach((id) => {
+          for (let i = 0; i < state.counts[id]; i++) rawDeck.push(id);
         });
 
-        state.deck = secureShuffle(rawDeck);
+        const assignedRoles = fairHistoryShuffle(rawDeck);
+        state.players = assignedRoles.map((roleId, idx) => ({
+          playerNum: idx + 1,
+          roleId,
+          alive: true,
+          promotedTo: null
+        }));
+
+        recordRoundHistory(state.players);
+        state.startingMafiaCount = getTotalMafiaConfigured();
         state.gameId = randomGameId();
         state.currentIndex = 0;
+        state.matchWinner = null;
+        state.lastEvent = null;
+        state.sessionActive = true;
 
         renderDealScreen();
         showView('view-host-deal');
       }
 
-      $('btn-start-deal').addEventListener('click', startNewShuffledDeck);
-      $('btn-reset-round').addEventListener('click', startNewShuffledDeck);
-      $('btn-change-roles').addEventListener('click', () => {
-        stopDayTimer(true);
-        state.deck = [];
-        renderSetup();
-        showView('view-host-setup');
+      $('btn-start-deal').addEventListener('click', () => {
+        state.roundNumber = 1;
+        state.roleHistory = {};
+        dealNewRound();
       });
 
+      $('btn-next-round').addEventListener('click', () => {
+        state.roundNumber += 1;
+        dealNewRound();
+      });
+
+      $('btn-end-matches').addEventListener('click', () => {
+        const t = I18N[state.lang];
+        openConfirmModal(t.confirmEndHostTitle, t.confirmEndHostMsg, wipeSessionToHome);
+      });
+
+      // Deal Screen
       function renderDealScreen() {
         const t = I18N[state.lang];
-        const total = state.deck.length;
-        const playerNum = state.currentIndex + 1;
-        const roleId = state.deck[state.currentIndex];
+        const total = state.players.length;
+        const p = state.players[state.currentIndex];
+        const isOrganizerSelf = state.hostPlays && state.currentIndex === 0;
 
         $('deal-game-id').textContent = t.gameTag(state.gameId);
-        $('deal-player-label').textContent = t.playerProgress(playerNum, total);
-        $('deal-progress-bar').style.width = `${(playerNum / total) * 100}%`;
+        $('deal-player-label').textContent = t.playerProgress(p.playerNum, total);
+        $('deal-progress-bar').style.width = `${(p.playerNum / total) * 100}%`;
 
-        const payload = `MAFIA|1|${roleId}|${playerNum}|${state.gameId}`;
-        const qr = qrcode(0, 'M');
-        qr.addData(payload);
-        qr.make();
-        $('qr-container').innerHTML = qr.createSvgTag(6, 2);
+        $('deal-qr-stage').classList.toggle('hidden', isOrganizerSelf);
+        $('deal-self-stage').classList.toggle('hidden', !isOrganizerSelf);
+
+        if (!isOrganizerSelf) {
+          const payload = `MAFIA|1|${p.roleId}|${p.playerNum}|${state.gameId}`;
+          const qr = qrcode(0, 'M');
+          qr.addData(payload);
+          qr.make();
+          $('qr-container').innerHTML = qr.createSvgTag(6, 2);
+        } else {
+          const r = ROLES[p.roleId];
+          $('self-role-ico').innerHTML = ICONS[r.ico];
+          $('self-role-name').textContent = r[state.lang].name;
+          const teamEl = $('self-role-team');
+          teamEl.textContent = t.teamNames[r.team];
+          teamEl.className = `tag tag-${r.team}`;
+          $('self-role-ability').textContent = r[state.lang].ability;
+          setSelfRevealed(false);
+        }
 
         $('btn-prev-player').disabled = state.currentIndex === 0;
-        $('btn-next-player').textContent =
-          state.currentIndex === total - 1 ? t.finishDeal : t.nextPlayer;
+        $('btn-next-player').textContent = state.currentIndex === total - 1 ? t.finishDeal : t.nextPlayer;
+      }
+
+      function setSelfRevealed(show) {
+        $('self-shield').classList.toggle('hidden', show);
+        $('self-role-card').classList.toggle('hidden', !show);
       }
 
       $('btn-prev-player').addEventListener('click', () => {
         if (state.currentIndex > 0) {
           state.currentIndex--;
+          saveSession();
           renderDealScreen();
         }
       });
 
       $('btn-next-player').addEventListener('click', () => {
-        if (state.currentIndex < state.deck.length - 1) {
+        if (state.currentIndex < state.players.length - 1) {
           state.currentIndex++;
+          saveSession();
           renderDealScreen();
         } else {
-          renderModSheet();
-          renderTimerUI();
+          renderConsole();
           showView('view-host-done');
         }
       });
 
-      function renderModSheet() {
-        const list = $('mod-sheet-list');
-        list.innerHTML = '';
-        state.deck.forEach((roleId, idx) => {
-          const role = ROLES[roleId];
+      // Host Round Console + Elimination + Inheritance + Win Check
+      function getEffectiveRoleId(player) {
+        return player.promotedTo || player.roleId;
+      }
+
+      function eliminatePlayer(playerNum) {
+        const t = I18N[state.lang];
+        const target = state.players.find((p) => p.playerNum === Number(playerNum));
+        if (!target) return { ok: false, msg: t.invalidQr };
+        if (!target.alive) return { ok: false, msg: t.alreadyDead };
+
+        target.alive = false;
+        const effRole = getEffectiveRoleId(target);
+        const notices = [t.eliminatedNotice(target.playerNum, ROLES[effRole][state.lang].name)];
+
+        // Mafia Boss / Silencer inheritance by Normal Mafia
+        if (effRole === 'mafia_boss' || effRole === 'mafia_silencer') {
+          const successor = state.players.find(
+            (p) => p.alive && p.roleId === 'mafia_normal' && !p.promotedTo
+          );
+          if (successor) {
+            successor.promotedTo = effRole;
+            const roleName = ROLES[effRole][state.lang].name;
+            notices.push(
+              state.hostPlays
+                ? t.inheritedAnon(roleName)
+                : t.inheritedNamed(successor.playerNum, roleName)
+            );
+          }
+        }
+
+        state.lastEvent = notices.join(' • ');
+
+        // Evaluate Win Conditions
+        const livingMafia = state.players.filter((p) => p.alive && ROLES[p.roleId].team === 'mafia').length;
+        const livingGood = state.players.filter((p) => p.alive && ROLES[p.roleId].team === 'town').length;
+
+        if (livingMafia === 0) {
+          state.matchWinner = 'town';
+        } else if (livingGood <= state.startingMafiaCount) {
+          state.matchWinner = 'mafia';
+        }
+
+        saveSession();
+        renderConsole();
+        return { ok: true };
+      }
+
+      function renderConsole() {
+        const t = I18N[state.lang];
+        const livingMafia = state.players.filter((p) => p.alive && ROLES[p.roleId].team === 'mafia').length;
+        const livingGood = state.players.filter((p) => p.alive && ROLES[p.roleId].team === 'town').length;
+
+        $('stat-good').textContent = livingGood;
+        $('stat-mafia').textContent = livingMafia;
+        $('stat-start-mafia').textContent = state.startingMafiaCount;
+        $('round-counter-tag').textContent = t.roundLabel(state.roundNumber);
+
+        const winEl = $('win-banner');
+        if (state.matchWinner) {
+          winEl.className = `win-banner ${state.matchWinner}`;
+          winEl.textContent = state.matchWinner === 'town' ? t.winTown : t.winMafia;
+          winEl.classList.remove('hidden');
+        } else {
+          winEl.classList.add('hidden');
+        }
+
+        const evEl = $('event-banner');
+        evEl.textContent = state.lastEvent || '';
+        evEl.classList.toggle('hidden', !state.lastEvent);
+
+        // Organizer self-eliminate button if Organizer is Player #1 and alive
+        const orgAlive = state.hostPlays && state.players[0]?.alive && !state.matchWinner;
+        $('btn-self-die').classList.toggle('hidden', !orgAlive);
+        $('btn-host-scan-dead').disabled = Boolean(state.matchWinner);
+
+        // Hold-to-view secret roles button ONLY when Organizer is NOT playing
+        $('btn-hold-mod-sheet').classList.toggle('hidden', state.hostPlays);
+
+        const rosterEl = $('roster-list');
+        rosterEl.innerHTML = '';
+
+        state.players.forEach((p) => {
+          const effRoleId = getEffectiveRoleId(p);
+          const roleName = ROLES[effRoleId][state.lang].name;
           const row = document.createElement('div');
-          row.className = 'mod-row';
+          row.className = `roster-row ${p.alive ? '' : 'dead'}`;
+
+          const showRolePublicly = !p.alive; // Dead roles are always public
+          const canSecretView = !state.hostPlays; // Non-playing Moderator can hold to peek
+
+          let roleHtml = '';
+          if (showRolePublicly) {
+            roleHtml = `<span class="tag tag-${ROLES[effRoleId].team}">${roleName}</span>`;
+          } else if (canSecretView) {
+            roleHtml = `<span class="mod-secret blurred">${roleName}</span>`;
+          } else {
+            roleHtml = `<span class="tag">${t.aliveTxt}</span>`;
+          }
+
+          const actionHtml = (!state.hostPlays && p.alive && !state.matchWinner)
+            ? `<button class="mini-btn" type="button" data-elim="${p.playerNum}">${t.eliminateTxt}</button>`
+            : `<span class="tag">${p.alive ? t.aliveTxt : t.deadTxt}</span>`;
+
           row.innerHTML = `
-            <span>#${idx + 1}</span>
-            <span>${role.emoji} ${role[state.lang].name}</span>
+            <strong>#${p.playerNum}</strong>
+            <span>${roleHtml}</span>
+            <span>${actionHtml}</span>
           `;
-          list.appendChild(row);
+          rosterEl.appendChild(row);
         });
+
+        renderTimerUI();
       }
 
-      // Day Discussion Timer
-      function formatTime(totalSeconds) {
-        const mins = Math.floor(totalSeconds / 60);
-        const secs = totalSeconds % 60;
-        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      $('roster-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-elim]');
+        if (!btn) return;
+        eliminatePlayer(btn.dataset.elim);
+      });
+
+      $('btn-self-die').addEventListener('click', () => {
+        eliminatePlayer(1);
+      });
+
+      // Custom Min:Sec Day Timer
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       }
 
-      function playTimerChime() {
+      function playChime() {
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
           [523.25, 659.25, 783.99].forEach((freq, i) => {
             const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
+            const g = ctx.createGain();
             osc.frequency.value = freq;
-            gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.16);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.35);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(ctx.currentTime + i * 0.16);
-            osc.stop(ctx.currentTime + i * 0.16 + 0.36);
+            g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.15);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.35);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.15);
+            osc.stop(ctx.currentTime + i * 0.15 + 0.36);
           });
         } catch (_) {}
       }
 
+      function clearTimerInterval() {
+        if (runtime.timerInterval) {
+          clearInterval(runtime.timerInterval);
+          runtime.timerInterval = null;
+        }
+      }
+
+      function syncTimerFromInputs() {
+        const m = Math.max(0, Math.min(59, parseInt($('input-timer-min').value || '0', 10)));
+        const s = Math.max(0, Math.min(59, parseInt($('input-timer-sec').value || '0', 10)));
+        state.timerMinutes = m;
+        state.timerSeconds = s;
+        if (!state.timerRunning) {
+          state.timerRemaining = m * 60 + s;
+          renderTimerUI();
+          saveSession();
+        }
+      }
+
       function renderTimerUI() {
         const t = I18N[state.lang];
-        const display = $('timer-display');
-        const status = $('timer-status');
-        const toggleBtn = $('btn-timer-toggle');
+        $('input-timer-min').value = state.timerMinutes;
+        $('input-timer-sec').value = state.timerSeconds;
+        $('input-timer-min').disabled = state.timerRunning;
+        $('input-timer-sec').disabled = state.timerRunning;
 
-        display.textContent = formatTime(state.timerRemaining);
-        display.classList.toggle('expired', state.timerRemaining === 0);
+        $('timer-display').textContent = formatTime(state.timerRemaining);
+        $('timer-display').classList.toggle('expired', state.timerRemaining === 0);
 
+        const presetTotal = state.timerMinutes * 60 + state.timerSeconds;
         if (state.timerRemaining === 0) {
-          status.textContent = t.timerDone;
-          toggleBtn.textContent = t.timerStart;
+          $('timer-status').textContent = t.timerDone;
+          $('btn-timer-toggle').textContent = t.timerStart;
         } else if (state.timerRunning) {
-          status.textContent = t.timerRunning;
-          toggleBtn.textContent = t.timerPause;
-        } else if (state.timerRemaining < state.timerPreset) {
-          status.textContent = t.timerPaused;
-          toggleBtn.textContent = t.timerResume;
+          $('timer-status').textContent = t.timerRunning;
+          $('btn-timer-toggle').textContent = t.timerPause;
+        } else if (state.timerRemaining < presetTotal) {
+          $('timer-status').textContent = t.timerPaused;
+          $('btn-timer-toggle').textContent = t.timerResume;
         } else {
-          status.textContent = t.timerReady;
-          toggleBtn.textContent = t.timerStart;
+          $('timer-status').textContent = t.timerReady;
+          $('btn-timer-toggle').textContent = t.timerStart;
         }
-
-        $('btn-preset-3m').classList.toggle('active', state.timerPreset === 180);
-        $('btn-preset-5m').classList.toggle('active', state.timerPreset === 300);
       }
 
-      function pauseDayTimer() {
-        if (state.timerInterval) {
-          clearInterval(state.timerInterval);
-          state.timerInterval = null;
-        }
-        state.timerRunning = false;
-        renderTimerUI();
-      }
-
-      function stopDayTimer(resetToPreset = false) {
-        pauseDayTimer();
-        if (resetToPreset) {
-          state.timerRemaining = state.timerPreset;
-        }
-        renderTimerUI();
-      }
-
-      function startDayTimer() {
-        if (state.timerRemaining <= 0) {
-          state.timerRemaining = state.timerPreset;
-        }
-        state.timerRunning = true;
-        renderTimerUI();
-
-        state.timerInterval = setInterval(() => {
-          if (state.timerRemaining > 0) {
-            state.timerRemaining--;
+      function startTimerLoop() {
+        clearTimerInterval();
+        runtime.timerInterval = setInterval(() => {
+          if (!state.timerRunning || !state.timerEndAt) return;
+          const left = Math.max(0, Math.ceil((state.timerEndAt - Date.now()) / 1000));
+          state.timerRemaining = left;
+          renderTimerUI();
+          if (left === 0) {
+            state.timerRunning = false;
+            state.timerEndAt = null;
+            clearTimerInterval();
+            saveSession();
+            navigator.vibrate?.([200, 100, 200]);
+            playChime();
             renderTimerUI();
-            if (state.timerRemaining === 0) {
-              pauseDayTimer();
-              navigator.vibrate?.([200, 100, 200]);
-              playTimerChime();
-            }
           }
-        }, 1000);
+        }, 250);
       }
+
+      $('input-timer-min').addEventListener('change', syncTimerFromInputs);
+      $('input-timer-sec').addEventListener('change', syncTimerFromInputs);
 
       $('btn-timer-toggle').addEventListener('click', () => {
         if (state.timerRunning) {
-          pauseDayTimer();
+          state.timerRunning = false;
+          state.timerEndAt = null;
+          clearTimerInterval();
+          renderTimerUI();
+          saveSession();
         } else {
-          startDayTimer();
+          if (state.timerRemaining <= 0) {
+            state.timerRemaining = state.timerMinutes * 60 + state.timerSeconds;
+          }
+          if (state.timerRemaining <= 0) return;
+          state.timerRunning = true;
+          state.timerEndAt = Date.now() + state.timerRemaining * 1000;
+          renderTimerUI();
+          saveSession();
+          startTimerLoop();
         }
       });
 
-      $('btn-timer-reset').addEventListener('click', () => stopDayTimer(true));
-
-      [$('btn-preset-3m'), $('btn-preset-5m')].forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.timerPreset = Number(btn.dataset.seconds);
-          stopDayTimer(true);
-        });
+      $('btn-timer-reset').addEventListener('click', () => {
+        clearTimerInterval();
+        state.timerRunning = false;
+        state.timerEndAt = null;
+        state.timerRemaining = state.timerMinutes * 60 + state.timerSeconds;
+        renderTimerUI();
+        saveSession();
       });
 
-      // QR Scanner
-      $('btn-start-scan').addEventListener('click', startScanner);
-      $('btn-stop-scan').addEventListener('click', () => {
-        stopScanner();
-        $('scan-idle-box').classList.remove('hidden');
-        $('scanner-box').classList.add('hidden');
-      });
+      // Shared Camera QR Scanner (Player Join Scan + Host Elimination Scan)
+      function stopAllScanners() {
+        if (runtime.rafId) {
+          cancelAnimationFrame(runtime.rafId);
+          runtime.rafId = null;
+        }
+        if (runtime.stream) {
+          runtime.stream.getTracks().forEach((tr) => tr.stop());
+          runtime.stream = null;
+        }
+        $('scanner-box')?.classList.add('hidden');
+        $('host-scanner-box')?.classList.add('hidden');
+      }
 
-      async function startScanner() {
-        if (state.startingScan || state.stream) return;
-
+      async function launchCameraScan({ videoEl, canvasEl, boxEl, errEl, idleEl, onDecode }) {
+        if (runtime.startingScan || runtime.stream) return;
         const t = I18N[state.lang];
-        const errEl = $('scan-error');
-        const startBtn = $('btn-start-scan');
         errEl.classList.add('hidden');
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -1798,86 +2351,46 @@
           return;
         }
 
-        state.startingScan = true;
-        startBtn.disabled = true;
-
+        runtime.startingScan = true;
         try {
-          state.stream = await navigator.mediaDevices.getUserMedia({
+          runtime.stream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: 'environment' } },
             audio: false
           });
+          videoEl.srcObject = runtime.stream;
+          await videoEl.play();
 
-          const video = $('scan-video');
-          video.srcObject = state.stream;
-          await video.play();
+          if (idleEl) idleEl.classList.add('hidden');
+          boxEl.classList.remove('hidden');
 
-          $('scan-idle-box').classList.add('hidden');
-          $('scanner-box').classList.remove('hidden');
-
-          state.rafId = requestAnimationFrame(scanFrame);
+          const tick = (ts) => {
+            if (!runtime.stream) return;
+            if (videoEl.readyState === videoEl.HAVE_ENOUGH_DATA && ts - runtime.lastScanCheck > 95) {
+              runtime.lastScanCheck = ts;
+              const w = Math.min(480, videoEl.videoWidth || 480);
+              const h = Math.round((videoEl.videoHeight || 360) * (w / (videoEl.videoWidth || w)));
+              if (canvasEl.width !== w || canvasEl.height !== h) {
+                canvasEl.width = w;
+                canvasEl.height = h;
+              }
+              const ctx = canvasEl.getContext('2d', { willReadFrequently: true });
+              ctx.drawImage(videoEl, 0, 0, w, h);
+              const img = ctx.getImageData(0, 0, w, h);
+              const code = jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+              if (code && code.data) {
+                const handled = onDecode(code.data);
+                if (handled) return;
+              }
+            }
+            runtime.rafId = requestAnimationFrame(tick);
+          };
+          runtime.rafId = requestAnimationFrame(tick);
         } catch (_) {
           errEl.textContent = t.cameraError;
           errEl.classList.remove('hidden');
         } finally {
-          state.startingScan = false;
-          startBtn.disabled = false;
+          runtime.startingScan = false;
         }
-      }
-
-      function stopScanner() {
-        if (state.rafId) {
-          cancelAnimationFrame(state.rafId);
-          state.rafId = null;
-        }
-        if (state.stream) {
-          state.stream.getTracks().forEach((track) => track.stop());
-          state.stream = null;
-        }
-      }
-
-      function scanFrame(timestamp) {
-        if (!state.stream) return;
-
-        const video = $('scan-video');
-        if (video.readyState === video.HAVE_ENOUGH_DATA && timestamp - state.lastScanCheck > 90) {
-          state.lastScanCheck = timestamp;
-
-          const canvas = $('scan-canvas');
-          const targetWidth = Math.min(480, video.videoWidth || 480);
-          const scale = targetWidth / (video.videoWidth || targetWidth);
-          const targetHeight = Math.round((video.videoHeight || 360) * scale);
-
-          if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
-            canvas.width = targetWidth;
-            canvas.height = targetHeight;
-          }
-
-          const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
-          const imageData = ctx.getImageData(0, 0, targetWidth, targetHeight);
-
-          const code = jsQR(imageData.data, targetWidth, targetHeight, {
-            inversionAttempts: 'dontInvert'
-          });
-
-          if (code && code.data) {
-            const parsed = parseMafiaPayload(code.data);
-            if (parsed) {
-              navigator.vibrate?.(100);
-              stopScanner();
-              state.scanned = parsed;
-              renderScannedRole();
-              showView('view-player-role');
-              return;
-            } else {
-              const errEl = $('scan-error');
-              errEl.textContent = I18N[state.lang].invalidQr;
-              errEl.classList.remove('hidden');
-            }
-          }
-        }
-
-        state.rafId = requestAnimationFrame(scanFrame);
       }
 
       function parseMafiaPayload(raw) {
@@ -1885,69 +2398,192 @@
         if (parts.length !== 5 || parts[0] !== 'MAFIA' || parts[1] !== '1') return null;
         const [, , roleId, playerNum, gameId] = parts;
         if (!ROLES[roleId]) return null;
-        return { roleId, playerNum, gameId };
+        return { roleId, playerNum: Number(playerNum), gameId };
       }
 
-      // Privacy Role Reveal
+      // Player Scanner
+      $('btn-start-scan').addEventListener('click', () => {
+        launchCameraScan({
+          videoEl: $('scan-video'),
+          canvasEl: $('scan-canvas'),
+          boxEl: $('scanner-box'),
+          errEl: $('scan-error'),
+          idleEl: $('scan-idle-box'),
+          onDecode: (raw) => {
+            const parsed = parseMafiaPayload(raw);
+            if (!parsed) {
+              $('scan-error').textContent = I18N[state.lang].invalidQr;
+              $('scan-error').classList.remove('hidden');
+              return false;
+            }
+            navigator.vibrate?.(100);
+            stopAllScanners();
+            state.scanned = parsed;
+            state.mayorPublic = false;
+            state.showDeathQr = false;
+            state.sessionActive = true;
+            renderScannedRole();
+            showView('view-player-role');
+            return true;
+          }
+        });
+      });
+
+      $('btn-stop-scan').addEventListener('click', () => {
+        stopAllScanners();
+        $('scan-idle-box').classList.remove('hidden');
+      });
+
+      // Host Dead-Player Scanner
+      $('btn-host-scan-dead').addEventListener('click', () => {
+        launchCameraScan({
+          videoEl: $('host-scan-video'),
+          canvasEl: $('host-scan-canvas'),
+          boxEl: $('host-scanner-box'),
+          errEl: $('host-scan-error'),
+          idleEl: null,
+          onDecode: (raw) => {
+            const parsed = parseMafiaPayload(raw);
+            if (!parsed) {
+              $('host-scan-error').textContent = I18N[state.lang].invalidQr;
+              $('host-scan-error').classList.remove('hidden');
+              return false;
+            }
+            if (parsed.gameId !== state.gameId) {
+              $('host-scan-error').textContent = I18N[state.lang].wrongGameQr;
+              $('host-scan-error').classList.remove('hidden');
+              return false;
+            }
+            const res = eliminatePlayer(parsed.playerNum);
+            if (!res.ok) {
+              $('host-scan-error').textContent = res.msg;
+              $('host-scan-error').classList.remove('hidden');
+              return false;
+            }
+            navigator.vibrate?.(120);
+            stopAllScanners();
+            return true;
+          }
+        });
+      });
+
+      $('btn-host-stop-scan').addEventListener('click', stopAllScanners);
+
+      // Player Role Screen (Privacy + Mayor 3-Vote Reveal + Death QR)
       function renderScannedRole() {
         const t = I18N[state.lang];
         const { roleId, playerNum, gameId } = state.scanned;
-        const role = ROLES[roleId];
-        const localeRole = role[state.lang];
+        const r = ROLES[roleId];
 
         $('role-meta').textContent = t.playerMeta(playerNum, gameId);
-        $('role-icon').textContent = role.emoji;
-        $('role-name').textContent = localeRole.name;
+        $('role-icon').innerHTML = ICONS[r.ico];
+        $('role-name').textContent = r[state.lang].name;
 
-        const teamBadge = $('role-team');
-        teamBadge.textContent = t.teamNames[role.team];
-        teamBadge.className = `team-badge team-${role.team}`;
+        const teamEl = $('role-team');
+        teamEl.textContent = t.teamNames[r.team];
+        teamEl.className = `tag tag-${r.team}`;
 
-        $('role-ability').textContent = localeRole.ability;
-        $('role-win').textContent = localeRole.win;
+        $('role-ability').textContent = r[state.lang].ability;
+        $('role-win').textContent = r[state.lang].win;
 
-        setRoleRevealed(false);
+        // Mayor public 3-vote reveal
+        const isMayor = roleId === 'mayor';
+        $('btn-mayor-reveal').classList.toggle('hidden', !isMayor);
+        $('btn-mayor-reveal').textContent = state.mayorPublic ? t.mayorHideBtn : t.mayorRevealBtn;
+        $('mayor-public-banner').classList.toggle('hidden', !(isMayor && state.mayorPublic));
+
+        // Death QR box toggle
+        $('player-death-qr-box').classList.toggle('hidden', !state.showDeathQr);
+        if (state.showDeathQr) {
+          $('role-shield').classList.add('hidden');
+          $('role-card').classList.add('hidden');
+          const qr = qrcode(0, 'M');
+          qr.addData(`MAFIA|1|${roleId}|${playerNum}|${gameId}`);
+          qr.make();
+          $('player-death-qr').innerHTML = qr.createSvgTag(6, 2);
+        } else {
+          setPlayerRoleRevealed(false);
+        }
       }
 
-      function setRoleRevealed(revealed) {
-        $('role-shield').classList.toggle('hidden', revealed);
-        $('role-card').classList.toggle('hidden', !revealed);
+      function setPlayerRoleRevealed(show) {
+        if (state.showDeathQr) return;
+        $('role-shield').classList.toggle('hidden', show);
+        $('role-card').classList.toggle('hidden', !show);
       }
 
-      function bindHoldInteraction(buttonEl, onStart, onEnd) {
-        buttonEl.addEventListener('contextmenu', (e) => e.preventDefault());
-        buttonEl.addEventListener('pointerdown', (e) => {
+      $('btn-mayor-reveal').addEventListener('click', () => {
+        state.mayorPublic = !state.mayorPublic;
+        saveSession();
+        renderScannedRole();
+      });
+
+      $('btn-show-death-qr').addEventListener('click', () => {
+        const t = I18N[state.lang];
+        openConfirmModal(t.confirmDeathQrTitle, t.confirmDeathQrMsg, () => {
+          state.showDeathQr = true;
+          renderScannedRole();
+        });
+      });
+
+      $('btn-hide-death-qr').addEventListener('click', () => {
+        state.showDeathQr = false;
+        renderScannedRole();
+      });
+
+      $('btn-player-leave').addEventListener('click', () => {
+        const t = I18N[state.lang];
+        openConfirmModal(t.confirmEndPlayerTitle, t.confirmEndPlayerMsg, wipeSessionToHome);
+      });
+
+      // Hold-to-Reveal interactions
+      function bindHold(el, onStart, onEnd) {
+        el.addEventListener('contextmenu', (e) => e.preventDefault());
+        el.addEventListener('pointerdown', (e) => {
           e.preventDefault();
-          buttonEl.classList.add('holding');
+          el.classList.add('holding');
           onStart();
         });
         ['pointerup', 'pointerleave', 'pointercancel'].forEach((evt) => {
-          buttonEl.addEventListener(evt, () => {
-            buttonEl.classList.remove('holding');
+          el.addEventListener(evt, () => {
+            el.classList.remove('holding');
             onEnd();
           });
         });
       }
 
-      bindHoldInteraction(
+      bindHold(
         $('btn-hold-reveal'),
-        () => setRoleRevealed(true),
-        () => setRoleRevealed(false)
+        () => setPlayerRoleRevealed(true),
+        () => setPlayerRoleRevealed(false)
       );
 
-      bindHoldInteraction(
+      bindHold(
+        $('btn-hold-self'),
+        () => setSelfRevealed(true),
+        () => setSelfRevealed(false)
+      );
+
+      bindHold(
         $('btn-hold-mod-sheet'),
-        () => $('mod-sheet-list').classList.remove('blurred'),
-        () => $('mod-sheet-list').classList.add('blurred')
+        () => document.querySelectorAll('.mod-secret').forEach((el) => el.classList.remove('blurred')),
+        () => document.querySelectorAll('.mod-secret').forEach((el) => el.classList.add('blurred'))
       );
 
-      $('btn-rescan').addEventListener('click', () => {
-        $('scan-idle-box').classList.remove('hidden');
-        $('scanner-box').classList.add('hidden');
-        showView('view-player-scan');
-      });
-
+      // Boot
+      mountStaticIcons();
+      calibrateAndroidSafeArea();
+      loadSession();
       applyLanguage();
+
+      if (state.sessionActive && isMatchLockedView(state.view)) {
+        if (state.view === 'view-host-done' && state.timerRunning) {
+          startTimerLoop();
+        }
+        showView(state.view);
+      } else {
+        showView('view-home');
+      }
     })();
   </script>
 </body>
