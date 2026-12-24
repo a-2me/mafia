@@ -33,13 +33,14 @@ jobs:
 
             fs.writeFileSync("package.json", JSON.stringify({
               name: "mafia-qr-offline",
-              version: "1.0.0",
+              version: "1.2.0",
               private: true,
               dependencies: {
                 "@capacitor/android": "^7.0.0",
                 "@capacitor/app": "^7.0.0",
                 "@capacitor/cli": "^7.0.0",
                 "@capacitor/core": "^7.0.0",
+                "@capacitor/status-bar": "^7.0.0",
                 "jsqr": "^1.4.0",
                 "qrcode-generator": "^1.4.4"
               }
