@@ -1,0 +1,98 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Prepare Capacitor config and www folder
+        run: |
+          node -e '
+            const fs = require("fs");
+            fs.mkdirSync("www/vendor", { recursive: true });
+            fs.copyFileSync("index.html", "www/index.html");
+
+            fs.writeFileSync("package.json", JSON.stringify({
+              name: "mafia-qr-offline",
+              version: "1.0.0",
+              private: true,
+              dependencies: {
+                "@capacitor/android": "^7.0.0",
+                "@capacitor/app": "^7.0.0",
+                "@capacitor/cli": "^7.0.0",
+                "@capacitor/core": "^7.0.0",
+                "jsqr": "^1.4.0",
+                "qrcode-generator": "^1.4.4"
+              }
+            }, null, 2));
+
+            fs.writeFileSync("capacitor.config.json", JSON.stringify({
+              appId: "com.mafiaqr.offline",
+              appName: "Mafia QR",
+              webDir: "www",
+              android: { allowMixedContent: false }
+            }, null, 2));
+          '
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Bundle offline QR libraries into www/vendor
+        run: |
+          node -e '
+            const fs = require("fs");
+            fs.copyFileSync("node_modules/qrcode-generator/qrcode.js", "www/vendor/qrcode.js");
+            fs.copyFileSync("node_modules/jsqr/dist/jsQR.js", "www/vendor/jsQR.js");
+          '
+
+      - name: Generate Android project and sync web assets
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Add CAMERA permission to AndroidManifest.xml
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(p, "utf8");
+            if (!xml.includes("android.permission.CAMERA")) {
+              xml = xml.replace(
+                "<application",
+                "<uses-permission android:name=\"android.permission.CAMERA\" />\n    <uses-feature android:name=\"android.hardware.camera\" android:required=\"false\" />\n    <application"
+              );
+              fs.writeFileSync(p, xml);
+            }
+          '
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mafia-qr-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
