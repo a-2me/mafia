@@ -1,14 +1,22 @@
-name: Build Android APK
+name: Build Android APK & iPhone PWA
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -97,3 +105,133 @@ jobs:
           name: mafia-qr-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+  deploy-iphone-pwa:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install QR libraries
+        run: npm install --no-save qrcode-generator@1.4.4 jsqr@1.4.0
+
+      - name: Build offline iPhone PWA bundle
+        run: |
+          node -e '
+            const fs = require("fs");
+            const zlib = require("zlib");
+
+            fs.mkdirSync("pwa/vendor", { recursive: true });
+            fs.copyFileSync("node_modules/qrcode-generator/qrcode.js", "pwa/vendor/qrcode.js");
+            fs.copyFileSync("node_modules/jsqr/dist/jsQR.js", "pwa/vendor/jsQR.js");
+
+            // Inject iOS standalone tags + offline Service Worker into pwa/index.html
+            let html = fs.readFileSync("index.html", "utf8");
+            const iosHead = [
+              "<meta name=\"apple-mobile-web-app-capable\" content=\"yes\" />",
+              "<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\" />",
+              "<meta name=\"apple-mobile-web-app-title\" content=\"Mafia QR\" />",
+              "<link rel=\"manifest\" href=\"manifest.json\" />",
+              "<link rel=\"apple-touch-icon\" href=\"icon-192.png\" />",
+              "</head>"
+            ].join("\n  ");
+            const swBoot = "<script>if(\"serviceWorker\"in navigator){window.addEventListener(\"load\",()=>navigator.serviceWorker.register(\"./sw.js\").catch(()=>{}));}<\/script>\n</body>";
+            html = html.replace("</head>", iosHead).replace("</body>", swBoot);
+            fs.writeFileSync("pwa/index.html", html);
+
+            // Web App Manifest
+            fs.writeFileSync("pwa/manifest.json", JSON.stringify({
+              name: "Mafia QR",
+              short_name: "Mafia QR",
+              start_url: "./",
+              scope: "./",
+              display: "standalone",
+              background_color: "#0c0c0f",
+              theme_color: "#0c0c0f",
+              icons: [
+                { src: "icon-192.png", sizes: "192x192", type: "image/png" },
+                { src: "icon-512.png", sizes: "512x512", type: "image/png" }
+              ]
+            }, null, 2));
+
+            // Offline Service Worker
+            const swCode = [
+              "const CACHE = \"mafia-qr-ios-v12\";",
+              "const FILES = [\"./\", \"./index.html\", \"./manifest.json\", \"./icon-192.png\", \"./icon-512.png\", \"./vendor/qrcode.js\", \"./vendor/jsQR.js\"];",
+              "self.addEventListener(\"install\", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });",
+              "self.addEventListener(\"activate\", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });",
+              "self.addEventListener(\"fetch\", e => { e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))); });"
+            ].join("\n");
+            fs.writeFileSync("pwa/sw.js", swCode);
+
+            // Generate geometric app icons (192x192 and 512x512 PNG)
+            const crcTable = new Uint32Array(256);
+            for (let n = 0; n < 256; n++) {
+              let c = n;
+              for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+              crcTable[n] = c >>> 0;
+            }
+            function crc32(buf) {
+              let c = 0xffffffff;
+              for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+              return (c ^ 0xffffffff) >>> 0;
+            }
+            function chunk(type, data) {
+              const len = Buffer.alloc(4); len.writeUInt32BE(data.length, 0);
+              const t = Buffer.from(type, "ascii");
+              const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(Buffer.concat([t, data])), 0);
+              return Buffer.concat([len, t, data, crc]);
+            }
+            function makePng(size) {
+              const raw = Buffer.alloc(size * (1 + size * 4));
+              const mid = size / 2;
+              for (let y = 0; y < size; y++) {
+                const row = y * (1 + size * 4);
+                raw[row] = 0;
+                for (let x = 0; x < size; x++) {
+                  const i = row + 1 + x * 4;
+                  const dist = Math.abs(x - mid) + Math.abs(y - mid);
+                  let r = 12, g = 12, b = 15;
+                  if (x < size * 0.08 || x > size * 0.92 || y < size * 0.08 || y > size * 0.92) {
+                    r = 217; g = 119; b = 6;
+                  } else if (dist < size * 0.24) {
+                    r = 220; g = 38; b = 38;
+                  } else if (dist < size * 0.42) {
+                    r = 217; g = 119; b = 6;
+                  }
+                  raw[i] = r; raw[i + 1] = g; raw[i + 2] = b; raw[i + 3] = 255;
+                }
+              }
+              const ihdr = Buffer.alloc(13);
+              ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4);
+              ihdr[8] = 8; ihdr[9] = 6;
+              return Buffer.concat([
+                Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+                chunk("IHDR", ihdr),
+                chunk("IDAT", zlib.deflateSync(raw)),
+                chunk("IEND", Buffer.alloc(0))
+              ]);
+            }
+            fs.writeFileSync("pwa/icon-192.png", makePng(192));
+            fs.writeFileSync("pwa/icon-512.png", makePng(512));
+          '
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pwa
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
